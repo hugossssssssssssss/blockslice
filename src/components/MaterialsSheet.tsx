@@ -21,6 +21,7 @@ interface MaterialsSheetProps {
   forceSnap?: SheetSnap | null;
   onForceSnapConsumed?: () => void;
   onRequestGlobalSwap?: (blockId: string) => void;
+  onCollapsed?: () => void;
 }
 
 function stripAccents(value: string): string {
@@ -35,6 +36,7 @@ export function MaterialsSheet({
   forceSnap = null,
   onForceSnapConsumed,
   onRequestGlobalSwap,
+  onCollapsed,
 }: MaterialsSheetProps) {
   const [snap, setSnap] = useState<SheetSnap>(initialSnap);
   const [scope, setScope] = useState<'layer' | 'total'>('layer');
@@ -86,8 +88,20 @@ export function MaterialsSheet({
   const heightClass =
     snap === 'full' ? 'h-[82dvh]' : snap === 'half' ? 'h-[48dvh]' : 'h-[76px]';
 
+  const updateSnap = (next: SheetSnap | ((prev: SheetSnap) => SheetSnap)) => {
+    setSnap((prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next;
+      if (resolved === 'collapsed' && prev !== 'collapsed') {
+        onCollapsed?.();
+      }
+      return resolved;
+    });
+  };
+
   const cycleSnap = () => {
-    setSnap((prev) => (prev === 'collapsed' ? 'half' : prev === 'half' ? 'full' : 'collapsed'));
+    updateSnap((prev) =>
+      prev === 'collapsed' ? 'half' : prev === 'half' ? 'full' : 'collapsed',
+    );
   };
 
   const onHandlePointerDown = (e: React.PointerEvent) => {
@@ -103,9 +117,9 @@ export function MaterialsSheet({
       return;
     }
     if (dy < -24) {
-      setSnap((prev) => (prev === 'collapsed' ? 'half' : 'full'));
+      updateSnap((prev) => (prev === 'collapsed' ? 'half' : 'full'));
     } else if (dy > 24) {
-      setSnap((prev) => (prev === 'full' ? 'half' : 'collapsed'));
+      updateSnap((prev) => (prev === 'full' ? 'half' : 'collapsed'));
     }
   };
 
@@ -166,7 +180,7 @@ export function MaterialsSheet({
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
-              setSnap((prev) => (prev === 'collapsed' ? 'half' : 'collapsed'));
+              updateSnap((prev) => (prev === 'collapsed' ? 'half' : 'collapsed'));
             }}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1F2736] text-slate-300"
           >

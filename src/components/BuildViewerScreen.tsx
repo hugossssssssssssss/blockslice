@@ -9,6 +9,7 @@ import {
   Sun,
   Undo2,
 } from 'lucide-react';
+import { getBlockDef } from '../data/catalog';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { useBuildStore, type SliceMode } from '../state/useBuildStore';
 import { Viewport3D } from './Viewport3D';
@@ -17,16 +18,19 @@ import { LayerRail } from './LayerRail';
 import { InspectorPill } from './InspectorPill';
 import { ReferenceModal } from './ReferenceModal';
 import { MaterialsSheet, type SheetSnap } from './MaterialsSheet';
+import { BlockPickerModal } from './BlockPickerModal';
+import { EditorToolbar2D } from './EditorToolbar2D';
+import { EditPopover3D } from './EditPopover3D';
 
 interface BuildViewerScreenProps {
   onBack: () => void;
-  renderEditor2D?: (openMaterials: () => void) => React.ReactNode;
-  renderEditor3DPopover?: (
-    selectedKey: string | null,
-    clearSelection: () => void,
-  ) => React.ReactNode;
-  onRequestGlobalSwap?: (blockId: string) => void;
 }
+
+type PickerTarget =
+  | { kind: 'brush' }
+  | { kind: 'single-3d'; voxelKey: string }
+  | { kind: 'global-swap'; fromBlockId: string }
+  | null;
 
 const SLICE_LABELS: Record<SliceMode, string> = {
   accumulated: 'Acumulado',
@@ -34,16 +38,13 @@ const SLICE_LABELS: Record<SliceMode, string> = {
   full: 'Inteira',
 };
 
-export function BuildViewerScreen({
-  onBack,
-  renderEditor2D,
-  renderEditor3DPopover,
-  onRequestGlobalSwap,
-}: BuildViewerScreenProps) {
+export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
   const [refOpen, setRefOpen] = useState(false);
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [edit3DKey, setEdit3DKey] = useState<string | null>(null);
   const [sheetForceSnap, setSheetForceSnap] = useState<SheetSnap | null>(null);
+  const [show2DMaterialsOverlay, setShow2DMaterialsOverlay] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
 
   const wakeLock = useWakeLock();
 
@@ -52,6 +53,8 @@ export function BuildViewerScreen({
   const sliceMode = useBuildStore((s) => s.sliceMode);
   const ghost2D = useBuildStore((s) => s.ghost2D);
   const editMode = useBuildStore((s) => s.editMode);
+  const activeBrushId = useBuildStore((s) => s.activeBrushId);
+  const voxels = useBuildStore((s) => s.voxels);
   const undoStack = useBuildStore((s) => s.undoStack);
   const hasLocalEdits = useBuildStore((s) => s.hasLocalEdits);
   const versionConflict = useBuildStore((s) => s.versionConflict);
@@ -60,7 +63,10 @@ export function BuildViewerScreen({
   const setSliceMode = useBuildStore((s) => s.setSliceMode);
   const toggleGhost2D = useBuildStore((s) => s.toggleGhost2D);
   const setEditMode = useBuildStore((s) => s.setEditMode);
+  const setActiveBrush = useBuildStore((s) => s.setActiveBrush);
   const setInspectedVoxel = useBuildStore((s) => s.setInspectedVoxel);
+  const replaceVoxelAt = useBuildStore((s) => s.replaceVoxelAt);
+  const swapMaterialGlobal = useBuildStore((s) => s.swapMaterialGlobal);
   const undo = useBuildStore((s) => s.undo);
   const restoreOriginal = useBuildStore((s) => s.restoreOriginal);
   const resolveVersionConflict = useBuildStore((s) => s.resolveVersionConflict);
@@ -88,10 +94,38 @@ export function BuildViewerScreen({
 
   const toggleEdit = () => {
     setEdit3DKey(null);
+    setShow2DMaterialsOverlay(false);
     setEditMode(!editMode);
   };
 
-  const show2DEditorToolbar = editMode && viewMode === '2d' && Boolean(renderEditor2D);
+  const handlePickerSelect = (blockId: string) => {
+    if (!pickerTarget) return;
+    if (pickerTarget.kind === 'brush') {
+      setActiveBrush(blockId);
+    } else if (pickerTarget.kind === 'single-3d') {
+      replaceVoxelAt(pickerTarget.voxelKey, blockId);
+    } else if (pickerTarget.kind === 'global-swap') {
+      swapMaterialGlobal(pickerTarget.fromBlockId, blockId);
+    }
+  };
+
+  const pickerTitle =
+    pickerTarget?.kind === 'global-swap'
+      ? `Trocar todo(a) ${getBlockDef(pickerTarget.fromBlockId).namePt} por:`
+      : pickerTarget?.kind === 'single-3d'
+        ? 'Trocar este bloco por:'
+        : 'Escolher bloco do pincel';
+
+  const pickerSelected =
+    pickerTarget?.kind === 'brush'
+      ? activeBrushId
+      : pickerTarget?.kind === 'single-3d'
+        ? voxels.get(pickerTarget.voxelKey)?.blockId ?? null
+        : pickerTarget?.kind === 'global-swap'
+          ? pickerTarget.fromBlockId
+          : null;
+
+  const show2DEditorToolbar = editMode && viewMode === '2d' && !show2DMaterialsOverlay;
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0B0E14] text-slate-100">
@@ -174,6 +208,7 @@ export function BuildViewerScreen({
                 type="button"
                 onClick={() => {
                   setEdit3DKey(null);
+                  setShow2DMaterialsOverlay(false);
                   setViewMode('3d');
                 }}
                 className={`min-h-[34px] rounded-lg px-3 text-xs font-bold transition ${
@@ -186,6 +221,7 @@ export function BuildViewerScreen({
                 type="button"
                 onClick={() => {
                   setEdit3DKey(null);
+                  setShow2DMaterialsOverlay(false);
                   setViewMode('2d');
                 }}
                 className={`min-h-[34px] rounded-lg px-3 text-xs font-bold transition ${
@@ -286,38 +322,50 @@ export function BuildViewerScreen({
 
       {/* Viewport Area */}
       <div className="relative min-h-0 flex-1">
-        {viewMode === '3d' ? (
-          <Viewport3D onVoxelTap={handle3DTap} />
-        ) : (
-          <Viewport2D />
-        )}
+        {viewMode === '3d' ? <Viewport3D onVoxelTap={handle3DTap} /> : <Viewport2D />}
 
         <InspectorPill />
         <LayerRail />
 
-        {editMode && viewMode === '3d' && renderEditor3DPopover?.(edit3DKey, () => setEdit3DKey(null))}
+        {editMode && viewMode === '3d' && (
+          <EditPopover3D
+            voxelKey={edit3DKey}
+            onSwapBlock={(key) => setPickerTarget({ kind: 'single-3d', voxelKey: key })}
+            onClose={() => setEdit3DKey(null)}
+          />
+        )}
       </div>
 
       {/* Bottom Surface: either 2D Editor Toolbar OR Materials Bottom Sheet */}
       {show2DEditorToolbar ? (
-        <>
-          {renderEditor2D?.(() => setSheetForceSnap('half'))}
-          {sheetForceSnap && (
-            <MaterialsSheet
-              initialSnap="half"
-              forceSnap={sheetForceSnap}
-              onForceSnapConsumed={() => setSheetForceSnap(null)}
-              onRequestGlobalSwap={onRequestGlobalSwap}
-            />
-          )}
-        </>
+        <EditorToolbar2D
+          onOpenBrushPicker={() => setPickerTarget({ kind: 'brush' })}
+          onOpenMaterials={() => {
+            setShow2DMaterialsOverlay(true);
+            setSheetForceSnap('half');
+          }}
+        />
       ) : (
         <MaterialsSheet
           forceSnap={sheetForceSnap}
           onForceSnapConsumed={() => setSheetForceSnap(null)}
-          onRequestGlobalSwap={onRequestGlobalSwap}
+          onRequestGlobalSwap={(fromBlockId) =>
+            setPickerTarget({ kind: 'global-swap', fromBlockId })
+          }
+          onCollapsed={() => {
+            if (show2DMaterialsOverlay) setShow2DMaterialsOverlay(false);
+          }}
         />
       )}
+
+      {/* Bilingual Block Picker Modal */}
+      <BlockPickerModal
+        open={pickerTarget !== null}
+        title={pickerTitle}
+        selectedBlockId={pickerSelected}
+        onSelect={handlePickerSelect}
+        onClose={() => setPickerTarget(null)}
+      />
 
       {/* Reference Photos Modal */}
       <ReferenceModal
