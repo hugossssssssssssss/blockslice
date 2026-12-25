@@ -35,3 +35,9 @@ if (typeof globalThis.localStorage === 'undefined' || typeof globalThis.localSto
     });
   }
 }
+
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = (() =>
+    null) as typeof HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.toDataURL = () => '';
+}
