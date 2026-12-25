@@ -38,14 +38,27 @@ export function App() {
     setLoadError(null);
   }, []);
 
+  const summaryVersion = activeSlug
+    ? catalog.builds.find((b) => b.slug === activeSlug)?.version
+    : undefined;
+
   useEffect(() => {
     if (!activeSlug) return;
+    const loaded = useBuildStore.getState().blueprint;
+    if (
+      loaded &&
+      loaded.slug === activeSlug &&
+      (summaryVersion === undefined || loaded.version === summaryVersion)
+    ) {
+      return;
+    }
+
     let cancelled = false;
-    setLoadingBuild(true);
+    const isInitialLoad = !loaded || loaded.slug !== activeSlug;
+    if (isInitialLoad) setLoadingBuild(true);
     setLoadError(null);
 
-    const summary = catalog.builds.find((b) => b.slug === activeSlug);
-    const url = resolveAssetUrl(`builds/${activeSlug}.json`, summary?.version);
+    const url = resolveAssetUrl(`builds/${activeSlug}.json`);
 
     fetch(url)
       .then(async (res) => {
@@ -57,6 +70,14 @@ export function App() {
         const parsed = validateBlueprint(raw, { allowUnknownBlocks: true });
         if (!parsed.ok) {
           throw new Error(parsed.errors[0] ?? 'Blueprint inválido');
+        }
+        const current = useBuildStore.getState().blueprint;
+        if (
+          current &&
+          current.slug === parsed.blueprint.slug &&
+          current.version === parsed.blueprint.version
+        ) {
+          return;
         }
         loadBuild(parsed.blueprint);
       })
@@ -72,7 +93,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeSlug, catalog.builds, loadBuild]);
+  }, [activeSlug, summaryVersion, loadBuild]);
 
   if (!activeSlug) {
     return (

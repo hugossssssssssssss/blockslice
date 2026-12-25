@@ -224,10 +224,10 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
   setInspectedVoxel: (key) => set({ inspectedVoxelKey: key }),
 
   setEditMode: (enabled) =>
-    set({
-      editMode: enabled,
+    set((s) => ({
+      editMode: enabled && s.versionConflict === null,
       inspectedVoxelKey: null,
-    }),
+    })),
 
   setActiveTool: (tool) => set({ activeTool: tool }),
 
@@ -238,7 +238,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   applyCellEdit: (x, z) => {
     const state = get();
-    if (!state.editMode || !state.blueprint) return;
+    if (!state.editMode || !state.blueprint || state.versionConflict !== null) return;
     const { x: dx, z: dz } = state.blueprint.dimensions;
     if (x < 0 || z < 0 || x >= dx || z >= dz) return;
 
@@ -295,7 +295,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   rotateVoxelAt: (key) => {
     const state = get();
-    if (!state.editMode || !state.blueprint) return;
+    if (!state.editMode || !state.blueprint || state.versionConflict !== null) return;
     const existing = state.voxels.get(key);
     if (!existing) return;
     const next = cloneVoxelMap(state.voxels);
@@ -308,7 +308,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   replaceVoxelAt: (key, blockId) => {
     const state = get();
-    if (!state.editMode || !state.blueprint) return;
+    if (!state.editMode || !state.blueprint || state.versionConflict !== null) return;
     const existing = state.voxels.get(key);
     if (!existing) return;
     const next = cloneVoxelMap(state.voxels);
@@ -323,7 +323,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   eraseVoxelAt: (key) => {
     const state = get();
-    if (!state.editMode || !state.blueprint) return;
+    if (!state.editMode || !state.blueprint || state.versionConflict !== null) return;
     const existing = state.voxels.get(key);
     if (!existing) return;
     const next = cloneVoxelMap(state.voxels);
@@ -337,7 +337,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   swapMaterialGlobal: (fromBlockId, toBlockId) => {
     const state = get();
-    if (!state.editMode || !state.blueprint || fromBlockId === toBlockId) return;
+    if (!state.editMode || !state.blueprint || state.versionConflict !== null || fromBlockId === toBlockId) return;
 
     const next = cloneVoxelMap(state.voxels);
     const touchedLayers = new Set<number>();
@@ -365,7 +365,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
 
   undo: () => {
     const state = get();
-    if (!state.blueprint || state.undoStack.length === 0) return;
+    if (!state.blueprint || state.versionConflict !== null || state.undoStack.length === 0) return;
     const prev = state.undoStack[state.undoStack.length - 1];
     const remaining = state.undoStack.slice(0, -1);
     const restored = unpackVoxels(prev);

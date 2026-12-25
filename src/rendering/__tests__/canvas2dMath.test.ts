@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getBlockDef } from '../../data/catalog';
+import { Canvas2DController } from '../Canvas2DController';
 import {
   fitGridToViewport,
   getCellGlyph,
@@ -69,5 +70,56 @@ describe('canvas2dMath', () => {
       badge: '↕',
       footprint: 'full',
     });
+  });
+
+  it('Canvas2DController does not fire onCellTap on pointercancel (Issue #8)', () => {
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 390 });
+    Object.defineProperty(container, 'clientHeight', { value: 500 });
+    document.body.appendChild(container);
+    const onCellTap = vi.fn();
+    const ctrl = new Canvas2DController(container, { onCellTap });
+    ctrl.setState({
+      dimensions: { x: 10, y: 5, z: 10 },
+      voxels: new Map(),
+      currentY: 0,
+      ghost2D: true,
+      highlightedBlockId: null,
+      inspectedVoxelKey: null,
+      editMode: true,
+    });
+    const canvas = container.querySelector('canvas')!;
+    canvas.setPointerCapture = vi.fn();
+    canvas.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 390,
+      height: 500,
+      right: 390,
+      bottom: 500,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    });
+
+    const down = new Event('pointerdown') as PointerEvent;
+    Object.defineProperties(down, {
+      pointerId: { value: 1 },
+      clientX: { value: 150 },
+      clientY: { value: 150 },
+    });
+    canvas.dispatchEvent(down);
+
+    const cancel = new Event('pointercancel') as PointerEvent;
+    Object.defineProperties(cancel, {
+      pointerId: { value: 1 },
+      clientX: { value: 150 },
+      clientY: { value: 150 },
+    });
+    canvas.dispatchEvent(cancel);
+
+    expect(onCellTap).not.toHaveBeenCalled();
+    ctrl.dispose();
+    container.remove();
   });
 });

@@ -7,6 +7,7 @@ import {
   buildVoxelMeshGroup,
   computeNeighborMask,
   getLayerVisibilityMode,
+  resolveLayersToRebuild,
 } from '../shapes3d';
 import type { ResolvedVoxel, VoxelState } from '../../types/blueprint';
 
@@ -98,5 +99,11 @@ describe('shapes3d geometry and layer visibility', () => {
 
     expect(getLayerVisibilityMode(0, 4, 'full')).toBe('active');
     expect(getLayerVisibilityMode(9, 4, 'full')).toBe('active');
+  });
+
+  it('resolves layers to rebuild as all when controller has no built layers yet (Issue #1)', () => {
+    expect(resolveLayersToRebuild([2], 0, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(resolveLayersToRebuild([2], 10, 10)).toEqual([2]);
+    expect(resolveLayersToRebuild('all', 10, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 });

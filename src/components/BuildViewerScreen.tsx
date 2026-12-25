@@ -187,8 +187,9 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
             <button
               type="button"
               aria-pressed={editMode}
+              disabled={versionConflict !== null}
               onClick={toggleEdit}
-              className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+              className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:opacity-40 ${
                 editMode
                   ? 'bg-amber-500 text-slate-950'
                   : 'bg-[#1F2736] text-slate-200'

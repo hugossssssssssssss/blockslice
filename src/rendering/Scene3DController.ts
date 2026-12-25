@@ -7,6 +7,7 @@ import {
   buildVoxelMeshGroup,
   computeNeighborMask,
   getLayerVisibilityMode,
+  resolveLayersToRebuild,
 } from './shapes3d';
 import type { Dimensions, ResolvedVoxel } from '../types/blueprint';
 import type { SliceMode } from '../state/useBuildStore';
@@ -204,12 +205,14 @@ export class Scene3DController {
   }
 
   syncVoxels(voxels: Map<string, ResolvedVoxel>, dirtyLayers: number[] | 'all' = 'all'): void {
-    const layersToRebuild =
-      dirtyLayers === 'all'
-        ? Array.from({ length: this.dimensions.y }, (_, i) => i)
-        : dirtyLayers;
+    const isFull = dirtyLayers === 'all' || this.layerGroups.size === 0;
+    const layersToRebuild = resolveLayersToRebuild(
+      dirtyLayers,
+      this.layerGroups.size,
+      this.dimensions.y,
+    );
 
-    if (dirtyLayers === 'all') {
+    if (isFull) {
       for (const grp of this.layerGroups.values()) {
         this.buildRoot.remove(grp);
       }

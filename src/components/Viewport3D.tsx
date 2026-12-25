@@ -16,6 +16,7 @@ const PRESETS: readonly { id: 'iso' | 'front' | 'top' | 'reset'; label: string }
 export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<Scene3DController | null>(null);
+  const needsInitialSyncRef = useRef(true);
   const tapCbRef = useRef(onVoxelTap);
   tapCbRef.current = onVoxelTap;
 
@@ -34,6 +35,7 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
       onVoxelTap: (key, pos) => tapCbRef.current?.(key, pos),
     });
     controllerRef.current = ctrl;
+    needsInitialSyncRef.current = true;
     return () => {
       ctrl.dispose();
       controllerRef.current = null;
@@ -47,7 +49,9 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
 
   useEffect(() => {
     if (!controllerRef.current || !blueprint) return;
-    controllerRef.current.syncVoxels(voxels, dirtyLayers);
+    const layers = needsInitialSyncRef.current ? 'all' : dirtyLayers;
+    needsInitialSyncRef.current = false;
+    controllerRef.current.syncVoxels(voxels, layers);
   }, [voxelsVersion, blueprint?.id]);
 
   useEffect(() => {
@@ -57,7 +61,7 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0B0E14]">
       <div ref={containerRef} className="h-full w-full" data-testid="viewport-3d" />
-      <div className="pointer-events-auto absolute bottom-24 left-3 z-10 flex items-center gap-1 rounded-full border border-slate-700/60 bg-[#131822]/90 p-1 backdrop-blur-md">
+      <div className="pointer-events-auto absolute bottom-[calc(88px+env(safe-area-inset-bottom,0px))] left-3 z-10 flex items-center gap-1 rounded-full border border-slate-700/60 bg-[#131822]/90 p-1 backdrop-blur-md">
         {PRESETS.map((p) => (
           <button
             key={p.id}

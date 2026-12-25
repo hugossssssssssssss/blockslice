@@ -24,7 +24,7 @@ export function EditPopover3D({ voxelKey, onSwapBlock, onClose }: EditPopover3DP
   const statePt = formatVoxelStatePt(voxel.blockId, voxel.state);
 
   return (
-    <div className="pointer-events-auto absolute bottom-24 left-3 right-16 z-20 rounded-2xl border border-amber-500/50 bg-[#131822]/96 p-3 shadow-2xl backdrop-blur-md">
+    <div className="pointer-events-auto absolute bottom-[calc(88px+env(safe-area-inset-bottom,0px))] left-3 right-16 z-20 rounded-2xl border border-amber-500/50 bg-[#131822]/96 p-3 shadow-2xl backdrop-blur-md">
       <div className="flex items-center gap-2.5">
         <img
           src={swatch}

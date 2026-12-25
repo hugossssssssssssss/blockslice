@@ -129,6 +129,12 @@ export async function publishBuild({
     errors.push('slug must match ^[a-z0-9-]+$');
   }
   if (typeof raw.title !== 'string' || !raw.title.trim()) errors.push('title is required');
+  if (
+    raw.version !== undefined &&
+    (typeof raw.version !== 'number' || !Number.isInteger(raw.version) || raw.version < 1)
+  ) {
+    errors.push('version must be an integer >= 1');
+  }
 
   const dx = Number(raw.dimensions?.x);
   const dy = Number(raw.dimensions?.y);

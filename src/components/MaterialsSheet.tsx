@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Check,
@@ -44,10 +44,12 @@ export function MaterialsSheet({
   const [hideCollected, setHideCollected] = useState(false);
   const dragStartY = useRef<number | null>(null);
 
-  if (forceSnap && forceSnap !== snap) {
-    setSnap(forceSnap);
-    onForceSnapConsumed?.();
-  }
+  useEffect(() => {
+    if (forceSnap) {
+      setSnap(forceSnap);
+      onForceSnapConsumed?.();
+    }
+  }, [forceSnap, onForceSnapConsumed]);
 
   const blueprint = useBuildStore((s) => s.blueprint);
   const voxels = useBuildStore((s) => s.voxels);
@@ -86,7 +88,11 @@ export function MaterialsSheet({
   const activeHighlightDef = highlightedBlockId ? getBlockDef(highlightedBlockId) : null;
 
   const heightClass =
-    snap === 'full' ? 'h-[82dvh]' : snap === 'half' ? 'h-[48dvh]' : 'h-[76px]';
+    snap === 'full'
+      ? 'h-[82dvh]'
+      : snap === 'half'
+        ? 'h-[48dvh]'
+        : 'h-[calc(76px+env(safe-area-inset-bottom,0px))]';
 
   const updateSnap = (next: SheetSnap | ((prev: SheetSnap) => SheetSnap)) => {
     setSnap((prev) => {
@@ -104,11 +110,12 @@ export function MaterialsSheet({
     );
   };
 
-  const onHandlePointerDown = (e: React.PointerEvent) => {
+  const onHandlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     dragStartY.current = e.clientY;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
-  const onHandlePointerUp = (e: React.PointerEvent) => {
+  const onHandlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartY.current === null) return;
     const dy = e.clientY - dragStartY.current;
     dragStartY.current = null;
@@ -123,6 +130,10 @@ export function MaterialsSheet({
     }
   };
 
+  const onHandlePointerCancel = () => {
+    dragStartY.current = null;
+  };
+
   return (
     <section
       aria-label="Lista de materiais"
@@ -130,9 +141,11 @@ export function MaterialsSheet({
     >
       {/* Drag Handle & Summary Header */}
       <div
+        data-testid="sheet-drag-handle"
         onPointerDown={onHandlePointerDown}
         onPointerUp={onHandlePointerUp}
-        style={{ touchAction: 'pan-x' }}
+        onPointerCancel={onHandlePointerCancel}
+        style={{ touchAction: 'none' }}
         className="flex shrink-0 cursor-grab flex-col px-4 pb-2 pt-2 active:cursor-grabbing"
       >
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-600/80" />

@@ -105,4 +105,24 @@ describe('useBuildStore', () => {
     expect(useBuildStore.getState().voxels.has(voxelKey(4, 0, 4))).toBe(false);
     expect(useBuildStore.getState().voxels.has(voxelKey(0, 0, 0))).toBe(true);
   });
+
+  it('blocks entering editMode or mutating voxels while a version conflict is unresolved (Issue #3)', () => {
+    saveLocalOverride('cabin', {
+      buildId: 'cabin',
+      baseVersion: 1,
+      updatedAt: '2026-12-25T20:05:00Z',
+      palette: ['minecraft:stone'],
+      voxels: [[4, 0, 4, 0]],
+    });
+    useBuildStore.getState().loadBuild({ ...SAMPLE_BP, version: 2 });
+
+    useBuildStore.getState().setEditMode(true);
+    expect(useBuildStore.getState().editMode).toBe(false);
+    useBuildStore.getState().applyCellEdit(1, 1);
+    expect(useBuildStore.getState().voxels.has(voxelKey(1, 0, 1))).toBe(false);
+    expect(useBuildStore.getState().versionConflict).toEqual({
+      localBaseVersion: 1,
+      remoteVersion: 2,
+    });
+  });
 });

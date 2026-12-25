@@ -69,6 +69,17 @@ export function getLayerVisibilityMode(
   return layerY < currentY ? 'below' : 'hidden';
 }
 
+export function resolveLayersToRebuild(
+  dirtyLayers: number[] | 'all',
+  existingLayerCount: number,
+  totalHeight: number,
+): number[] {
+  if (dirtyLayers === 'all' || existingLayerCount === 0) {
+    return Array.from({ length: totalHeight }, (_, i) => i);
+  }
+  return dirtyLayers;
+}
+
 function facingToYaw(facing: Facing | undefined): number {
   // Base orientation faces North (-Z)
   switch (facing) {

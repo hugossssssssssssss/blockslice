@@ -179,4 +179,20 @@ describe('ViewerUI components', () => {
     expect(useBuildStore.getState().versionConflict).toBeNull();
     expect(useBuildStore.getState().hasLocalEdits).toBe(false);
   });
+
+  it('positions InspectorPill at top-3 and preserves safe-area collapsed sheet height (Issues #4, #7, #12)', () => {
+    useBuildStore.getState().loadBuild(makeLargeBlueprint());
+    useBuildStore.getState().setInspectedVoxel('0,0,0');
+    const { container } = render(<BuildViewerScreen onBack={() => {}} />);
+
+    const inspector = screen.getByLabelText(/Fechar inspetor/i).closest('div');
+    expect(inspector?.className).toContain('top-3');
+    expect(inspector?.className).not.toContain('top-28');
+
+    const sheet = screen.getByRole('region', { name: /Lista de materiais/i });
+    expect(sheet.className).toContain('env(safe-area-inset-bottom');
+    const handle = container.querySelector('[data-testid="sheet-drag-handle"]');
+    expect(handle).not.toBeNull();
+    expect((handle as HTMLElement).style.touchAction).toBe('none');
+  });
 });

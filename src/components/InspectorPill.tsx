@@ -19,7 +19,7 @@ export function InspectorPill() {
   const statePt = formatVoxelStatePt(voxel.blockId, voxel.state);
 
   return (
-    <div className="pointer-events-auto absolute left-3 right-16 top-28 z-20 flex items-center gap-2.5 rounded-2xl border border-slate-700/70 bg-[#131822]/95 px-3 py-2 shadow-xl backdrop-blur-md">
+    <div className="pointer-events-auto absolute left-3 right-16 top-3 z-20 flex items-center gap-2.5 rounded-2xl border border-slate-700/70 bg-[#131822]/95 px-3 py-2 shadow-xl backdrop-blur-md">
       <img
         src={swatch}
         alt=""

@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T23:10:54.085Z",
+  "updatedAt": "2026-12-25T23:16:03.046Z",
   "builds": [
     {
       "id": "medieval-cottage",
       "slug": "medieval-cottage",
       "title": "Casa Medieval de Sobrevivência",
       "version": 1,
-      "createdAt": "2026-12-25T23:10:54.085Z",
-      "updatedAt": "2026-12-25T23:10:54.085Z",
+      "createdAt": "2026-12-25T23:16:03.046Z",
+      "updatedAt": "2026-12-25T23:16:03.046Z",
       "dimensions": {
         "x": 11,
         "y": 10,
         "z": 11
       },
-      "totalBlocks": 309,
+      "totalBlocks": 311,
       "layerCount": 10,
       "referenceImages": [
         "builds/images/medieval-cottage-1.webp"

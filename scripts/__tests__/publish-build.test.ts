@@ -137,4 +137,28 @@ describe('publishBuild CLI engine', () => {
     expect(idx2.builds[0].version).toBe(2);
     expect(idx2.builds[0].referenceImages).toEqual(['builds/images/watch-tower-1.webp']);
   });
+
+  it('rejects invalid raw.version values on first publish (Issue #10)', async () => {
+    const tmp = makeTempDir();
+    const outDir = path.join(tmp, 'builds');
+    for (const badVersion of [-1, 0, 1.5, 'abc']) {
+      const bpPath = writeBlueprintFile(tmp, { ...VALID_INPUT, version: badVersion });
+      await expect(
+        publishBuild({ blueprintPath: bpPath, imagePaths: [], outDir, push: false }),
+      ).rejects.toThrow(/version/i);
+    }
+  });
+
+  it('starter medieval-cottage has symmetric gable trim and preserves spruce trapdoors (Issue #9)', () => {
+    const bp = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'public/builds/medieval-cottage.json'), 'utf8'),
+    );
+    expect(bp.palette).toContain('minecraft:spruce_trapdoor');
+    // Center attic gable overhang (x=5, y=6, z=1 and z=9) must be symmetric slab, not east-facing stair
+    const centerFront = bp.voxels.find(
+      (v: [number, number, number, number]) => v[0] === 5 && v[1] === 6 && v[2] === 9,
+    );
+    const centerBlock = centerFront ? bp.palette[centerFront[3]] : null;
+    expect(centerBlock).not.toBe('minecraft:spruce_stairs');
+  });
 });

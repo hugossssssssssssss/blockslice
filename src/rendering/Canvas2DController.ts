@@ -61,7 +61,7 @@ export class Canvas2DController {
     this.canvas.addEventListener('pointerdown', this.onPointerDown);
     this.canvas.addEventListener('pointermove', this.onPointerMove);
     this.canvas.addEventListener('pointerup', this.onPointerUp);
-    this.canvas.addEventListener('pointercancel', this.onPointerUp);
+    this.canvas.addEventListener('pointercancel', this.onPointerCancel);
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -75,7 +75,8 @@ export class Canvas2DController {
   setState(next: Canvas2DStateInput): void {
     this.state = next;
     const dimKey = `${next.dimensions.x}x${next.dimensions.z}`;
-    if (this.fittedForKey !== dimKey) {
+    const hasSize = this.container.clientWidth > 1 && this.container.clientHeight > 1;
+    if (this.fittedForKey !== dimKey && hasSize) {
       this.fittedForKey = dimKey;
       this.fitToView();
     } else {
@@ -106,7 +107,8 @@ export class Canvas2DController {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (this.state && !this.fittedForKey) {
+    if (this.state && !this.fittedForKey && w > 1 && h > 1) {
+      this.fittedForKey = `${this.state.dimensions.x}x${this.state.dimensions.z}`;
       this.fitToView();
     } else {
       this.scheduleRender();
@@ -440,6 +442,18 @@ export class Canvas2DController {
     }
   };
 
+  private onPointerCancel = (e: PointerEvent) => {
+    this.activePointers.delete(e.pointerId);
+    this.hasMoved = true;
+    if (this.activePointers.size < 2) {
+      this.pinchPrevDist = 0;
+      this.pinchPrevMid = null;
+    }
+    if (this.activePointers.size === 0) {
+      this.dragStart = null;
+    }
+  };
+
   private onWheel = (e: WheelEvent) => {
     e.preventDefault();
     const pt = this.getLocalPoint(e);
@@ -455,7 +469,7 @@ export class Canvas2DController {
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
-    this.canvas.removeEventListener('pointercancel', this.onPointerUp);
+    this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
     this.canvas.removeEventListener('wheel', this.onWheel);
     if (this.canvas.parentNode === this.container) {
       this.container.removeChild(this.canvas);

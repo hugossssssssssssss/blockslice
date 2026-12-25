@@ -68,7 +68,7 @@ export function Viewport2D() {
       <button
         type="button"
         onClick={() => controllerRef.current?.fitToView()}
-        className="pointer-events-auto absolute bottom-24 left-3 z-10 flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-700/60 bg-[#131822]/90 px-3 text-xs font-medium text-slate-200 backdrop-blur-md active:bg-slate-700/80"
+        className="pointer-events-auto absolute bottom-[calc(88px+env(safe-area-inset-bottom,0px))] left-3 z-10 flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-700/60 bg-[#131822]/90 px-3 text-xs font-medium text-slate-200 backdrop-blur-md active:bg-slate-700/80"
       >
         <Maximize2 className="h-3.5 w-3.5" />
         Centralizar

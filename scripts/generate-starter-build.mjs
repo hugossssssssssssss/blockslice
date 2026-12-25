@@ -107,11 +107,11 @@ set(5, 3, 9, 'minecraft:spruce_slab', { half: 'top' });
 set(6, 3, 9, 'minecraft:spruce_slab', { half: 'top' });
 set(5, 2, 9, 'minecraft:lantern', { hanging: true });
 
-// Decorative flowers beside entrance
-set(3, 0, 9, 'minecraft:grass_block');
-set(7, 0, 9, 'minecraft:grass_block');
-set(3, 1, 9, 'minecraft:poppy');
-set(7, 1, 9, 'minecraft:dandelion');
+// Decorative flowers flanking the front corners (keeping window sills at X=3,7 clear!)
+set(2, 0, 9, 'minecraft:grass_block');
+set(8, 0, 9, 'minecraft:grass_block');
+set(2, 1, 9, 'minecraft:poppy');
+set(8, 1, 9, 'minecraft:dandelion');
 
 // Y = 4: Horizontal oak log crossbeams around perimeter + oak plank ceiling/attic floor
 for (let x = 2; x <= 8; x++) {
@@ -127,7 +127,7 @@ for (let x = 3; x <= 7; x++) {
     set(x, 4, z, 'minecraft:oak_planks');
   }
 }
-// Eave inverted overhang stairs along East/West at Y=4
+// Eave lower overhang stairs along East/West at Y=4
 for (let z = 1; z <= 9; z++) {
   set(1, 4, z, 'minecraft:spruce_stairs', { facing: 'e', half: 'bottom' });
   set(9, 4, z, 'minecraft:spruce_stairs', { facing: 'w', half: 'bottom' });
@@ -151,10 +151,15 @@ for (const step of roofSteps) {
     set(step.leftX, step.y, z, stairBlock, { facing: 'e', half: 'bottom' });
     set(step.rightX, step.y, z, stairBlock, { facing: 'w', half: 'bottom' });
 
-    // Inverted under-stairs on front & back gable overhangs for crisp depth
+    // Inverted under-stairs on front & back gable overhangs for crisp symmetric depth
     if (isGableTrim && step.leftX + 1 < step.rightX) {
-      set(step.leftX + 1, step.y - 1, z, 'minecraft:spruce_stairs', { facing: 'w', half: 'top' });
-      set(step.rightX - 1, step.y - 1, z, 'minecraft:spruce_stairs', { facing: 'e', half: 'top' });
+      if (step.leftX + 1 === step.rightX - 1) {
+        // Center attic keystone: symmetric top slab instead of colliding opposing stairs
+        set(step.leftX + 1, step.y - 1, z, 'minecraft:spruce_slab', { half: 'top' });
+      } else {
+        set(step.leftX + 1, step.y - 1, z, 'minecraft:spruce_stairs', { facing: 'w', half: 'top' });
+        set(step.rightX - 1, step.y - 1, z, 'minecraft:spruce_stairs', { facing: 'e', half: 'top' });
+      }
     }
   }
 
