@@ -1,0 +1,102 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { getBlockDef } from '../../data/catalog';
+import { voxelKey } from '../../data/blueprint';
+import { TextureLibrary } from '../textures';
+import {
+  buildVoxelMeshGroup,
+  computeNeighborMask,
+  getLayerVisibilityMode,
+} from '../shapes3d';
+import type { ResolvedVoxel, VoxelState } from '../../types/blueprint';
+
+describe('shapes3d geometry and layer visibility', () => {
+  it('builds valid non-empty Three.js meshes inside unit bounds for all shapes and fallback', () => {
+    const textures = new TextureLibrary();
+    const cases: Array<[string, VoxelState?]> = [
+      ['minecraft:cobblestone'],
+      ['minecraft:spruce_slab', { half: 'bottom' }],
+      ['minecraft:spruce_slab', { half: 'top' }],
+      ['minecraft:spruce_slab', { half: 'double' }],
+      ['minecraft:spruce_stairs', { facing: 'n', half: 'bottom' }],
+      ['minecraft:spruce_stairs', { facing: 'e', half: 'top' }],
+      ['minecraft:spruce_stairs', { facing: 's', half: 'bottom' }],
+      ['minecraft:spruce_stairs', { facing: 'w', half: 'top' }],
+      ['minecraft:oak_log', { axis: 'y' }],
+      ['minecraft:oak_log', { axis: 'x' }],
+      ['minecraft:oak_log', { axis: 'z' }],
+      ['minecraft:oak_fence'],
+      ['minecraft:oak_fence_gate', { facing: 'e' }],
+      ['minecraft:stone_brick_wall'],
+      ['minecraft:glass_pane'],
+      ['minecraft:spruce_door', { facing: 's', part: 'lower' }],
+      ['minecraft:oak_trapdoor', { facing: 'n', half: 'top' }],
+      ['minecraft:lantern', { hanging: false }],
+      ['minecraft:lantern', { hanging: true }],
+      ['minecraft:torch'],
+      ['minecraft:red_carpet'],
+      ['minecraft:red_bed', { facing: 'e', part: 'head' }],
+      ['minecraft:poppy'],
+      ['minecraft:unknown_future_cube'],
+    ];
+
+    for (const [blockId, state] of cases) {
+      const def = getBlockDef(blockId);
+      const voxel: ResolvedVoxel = { x: 0, y: 0, z: 0, blockId, state };
+      const obj = buildVoxelMeshGroup(
+        voxel,
+        def,
+        { n: true, s: false, e: true, w: false },
+        textures,
+      );
+      let meshCount = 0;
+      obj.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          meshCount++;
+          expect(child.userData.blockId).toBe(blockId);
+          expect(child.userData.voxelKey).toBe('0,0,0');
+        }
+      });
+      expect(meshCount).toBeGreaterThan(0);
+
+      const box = new THREE.Box3().setFromObject(obj);
+      expect(box.min.x).toBeGreaterThanOrEqual(-0.55);
+      expect(box.max.x).toBeLessThanOrEqual(0.55);
+      expect(box.min.y).toBeGreaterThanOrEqual(-0.55);
+      expect(box.max.y).toBeLessThanOrEqual(0.55);
+      expect(box.min.z).toBeGreaterThanOrEqual(-0.55);
+      expect(box.max.z).toBeLessThanOrEqual(0.55);
+    }
+
+    textures.dispose();
+  });
+
+  it('computes neighbor mask connecting fences/walls/panes to solid blocks and matching connectors', () => {
+    const map = new Map<string, ResolvedVoxel>();
+    const add = (x: number, y: number, z: number, blockId: string) =>
+      map.set(voxelKey(x, y, z), { x, y, z, blockId });
+
+    add(2, 1, 2, 'minecraft:oak_fence');
+    add(2, 1, 1, 'minecraft:cobblestone'); // North solid -> connect
+    add(3, 1, 2, 'minecraft:spruce_fence'); // East fence -> connect
+    add(2, 1, 3, 'minecraft:torch'); // South torch -> ignore
+    // West empty -> ignore
+
+    const mask = computeNeighborMask(map, 2, 1, 2, 'fence');
+    expect(mask).toEqual({ n: true, e: true, s: false, w: false });
+  });
+
+  it('resolves layer visibility modes accurately for accumulated, layer, and full', () => {
+    expect(getLayerVisibilityMode(4, 4, 'accumulated')).toBe('active');
+    expect(getLayerVisibilityMode(2, 4, 'accumulated')).toBe('below');
+    expect(getLayerVisibilityMode(5, 4, 'accumulated')).toBe('hidden');
+
+    expect(getLayerVisibilityMode(4, 4, 'layer')).toBe('active');
+    expect(getLayerVisibilityMode(3, 4, 'layer')).toBe('ghost');
+    expect(getLayerVisibilityMode(2, 4, 'layer')).toBe('hidden');
+    expect(getLayerVisibilityMode(5, 4, 'layer')).toBe('hidden');
+
+    expect(getLayerVisibilityMode(0, 4, 'full')).toBe('active');
+    expect(getLayerVisibilityMode(9, 4, 'full')).toBe('active');
+  });
+});
