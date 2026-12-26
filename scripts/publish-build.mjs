@@ -253,6 +253,9 @@ export async function publishBuild({
     referenceImages,
     ...(raw.summary ? { summary: raw.summary } : {}),
     ...(raw.reconstructionNotes ? { reconstructionNotes: raw.reconstructionNotes } : {}),
+    ...(raw.scene && typeof raw.scene === 'object' && !Array.isArray(raw.scene)
+      ? { scene: raw.scene }
+      : {}),
     palette: raw.palette,
     voxels: raw.voxels,
   };

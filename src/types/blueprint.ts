@@ -74,6 +74,12 @@ export type TexturePattern =
   | 'clay'
   | 'glazed_magenta'
   | 'crying_obsidian'
+  | 'shroomlight'
+  | 'amethyst'
+  | 'cobweb'
+  | 'snow'
+  | 'ice'
+  | 'gilded_blackstone'
   | 'unknown';
 
 export interface BlockTextureSpec {
@@ -150,6 +156,31 @@ export interface BuildIndex {
   builds: BuildSummary[];
 }
 
+export type AtmospherePresetId = 'gothic' | 'daylight' | 'golden' | 'night' | 'studio' | 'clean';
+export type AtmosphereMode = 'photo' | AtmospherePresetId;
+export type GroundStyle = 'grass' | 'stone' | 'snow' | 'gothic_mist' | 'studio' | 'none';
+
+export interface BuildScenePreset {
+  atmosphere?: AtmospherePresetId;
+  skyTop?: string;
+  skyHorizon?: string;
+  skyBottom?: string;
+  fogColor?: string;
+  fogDensity?: number;
+  groundStyle?: GroundStyle;
+  groundColor?: string;
+  groundEdgeColor?: string;
+  sunDirection?: [number, number, number];
+  sunColor?: string;
+  sunIntensity?: number;
+  ambientSky?: string;
+  ambientGround?: string;
+  ambientIntensity?: number;
+  glowAccent?: string;
+  cameraYawDeg?: number;
+  cameraPitchDeg?: number;
+}
+
 export interface Blueprint {
   schemaVersion: 1;
   id: string;
@@ -162,6 +193,7 @@ export interface Blueprint {
   referenceImages: string[];
   reconstructionNotes?: string;
   summary?: string;
+  scene?: BuildScenePreset;
   palette: string[];
   voxels: VoxelTuple[];
 }

@@ -224,11 +224,22 @@ function getPlane(w: number, h: number): THREE.PlaneGeometry {
   return geo;
 }
 
-function tagMesh(mesh: THREE.Mesh, voxel: ResolvedVoxel): THREE.Mesh {
+function tagMesh(mesh: THREE.Mesh, voxel: ResolvedVoxel, def?: BlockDef): THREE.Mesh {
+  const bdef = def ?? getBlockDef(voxel.blockId);
+  const opaqueCaster =
+    !bdef.texture.transparent &&
+    bdef.shape !== 'cross' &&
+    bdef.shape !== 'carpet' &&
+    bdef.shape !== 'pane' &&
+    bdef.shape !== 'torch' &&
+    bdef.shape !== 'button';
+  mesh.castShadow = opaqueCaster;
+  mesh.receiveShadow = !bdef.texture.transparent && bdef.shape !== 'cross';
   mesh.userData = {
     voxelKey: voxelKey(voxel.x, voxel.y, voxel.z),
     blockId: voxel.blockId,
     layerY: voxel.y,
+    castsShadowBase: opaqueCaster,
   };
   return mesh;
 }
@@ -253,7 +264,7 @@ export function buildVoxelMeshGroup(
     pz = 0,
     parent: THREE.Object3D = group,
   ) => {
-    const mesh = tagMesh(new THREE.Mesh(getBox(w, h, d), mats), voxel);
+    const mesh = tagMesh(new THREE.Mesh(getBox(w, h, d), mats), voxel, def);
     mesh.position.set(px, py, pz);
     parent.add(mesh);
     return mesh;
@@ -540,8 +551,12 @@ export function buildLayerGroup(
 
   const unitBox = getBox(1, 1, 1);
   for (const [blockId, list] of cubeBuckets.entries()) {
+    const def = getBlockDef(blockId);
     const mats = textures.getThreeMaterialSet(blockId);
     const inst = new THREE.InstancedMesh(unitBox, mats, list.length);
+    const opaqueCaster = !def.texture.transparent;
+    inst.castShadow = opaqueCaster;
+    inst.receiveShadow = opaqueCaster;
     const keys: string[] = [];
     for (let i = 0; i < list.length; i++) {
       const v = list[i];
@@ -559,6 +574,7 @@ export function buildLayerGroup(
       blockId,
       voxelKeys: keys,
       isInstancedCube: true,
+      castsShadowBase: opaqueCaster,
     };
     group.add(inst);
   }

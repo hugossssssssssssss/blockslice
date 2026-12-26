@@ -18,6 +18,7 @@ import {
   saveProgress,
 } from '../data/storage';
 import type {
+  AtmosphereMode,
   Blueprint,
   BuildProgress,
   ResolvedVoxel,
@@ -49,6 +50,7 @@ export interface BuildStoreState {
   currentY: number;
   viewMode: ViewMode;
   sliceMode: SliceMode;
+  atmosphereMode: AtmosphereMode;
   ghost2D: boolean;
   highlightedBlockId: string | null;
   inspectedVoxelKey: string | null;
@@ -66,6 +68,7 @@ export interface BuildStoreState {
   setCurrentY: (y: number) => void;
   setViewMode: (mode: ViewMode) => void;
   setSliceMode: (mode: SliceMode) => void;
+  setAtmosphereMode: (mode: AtmosphereMode) => void;
   toggleGhost2D: () => void;
   toggleHighlight: (blockId: string | null) => void;
   setInspectedVoxel: (key: string | null) => void;
@@ -139,6 +142,7 @@ const INITIAL_STATE = {
   currentY: 0,
   viewMode: '3d' as ViewMode,
   sliceMode: 'accumulated' as SliceMode,
+  atmosphereMode: 'photo' as AtmosphereMode,
   ghost2D: true,
   highlightedBlockId: null as string | null,
   inspectedVoxelKey: null as string | null,
@@ -185,6 +189,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
       currentY: clampedY,
       viewMode: '3d',
       sliceMode: startInFull ? 'full' : 'accumulated',
+      atmosphereMode: 'photo',
       ghost2D: true,
       highlightedBlockId: null,
       inspectedVoxelKey: null,
@@ -215,6 +220,8 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
   setViewMode: (mode) => set({ viewMode: mode, inspectedVoxelKey: null }),
 
   setSliceMode: (mode) => set({ sliceMode: mode }),
+
+  setAtmosphereMode: (mode) => set({ atmosphereMode: mode }),
 
   toggleGhost2D: () => set((s) => ({ ghost2D: !s.ghost2D })),
 

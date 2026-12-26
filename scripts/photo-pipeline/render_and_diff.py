@@ -159,41 +159,57 @@ def render_blueprint(bp, cat, yaw_deg=16.0, pitch_deg=5.0, img_w=640, img_h=960,
     vox_sorted = sorted([(proj(v[0] + 0.5, v[1] + 0.5, v[2] + 0.5)[2], v) for v in voxels], key=lambda t: t[0])
     cam_x, cam_y, cam_z = sy * cp, sp, cy * cp
 
-    def shade_col(c, factor):
+    def shade_col(c, factor, emissive=False):
+        if emissive:
+            return (
+                max(0, min(255, int(c[0] * 1.18 + 18))),
+                max(0, min(255, int(c[1] * 1.12 + 10))),
+                max(0, min(255, int(c[2] * 1.18 + 18))),
+            )
         return (
             max(0, min(255, int(c[0] * factor))),
             max(0, min(255, int(c[1] * factor))),
             max(0, min(255, int(c[2] * factor))),
         )
 
-    def draw_box(x0, y0, z0, x1, y1, z1, col, ao=1.0, outline=True):
+    EMISSIVE_IDS = {
+        'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:torch', 'minecraft:campfire',
+        'minecraft:glowstone', 'minecraft:shroomlight', 'minecraft:sea_lantern',
+        'minecraft:magenta_glazed_terracotta', 'minecraft:magenta_stained_glass',
+        'minecraft:magenta_stained_glass_pane', 'minecraft:pink_stained_glass',
+        'minecraft:pink_stained_glass_pane', 'minecraft:purple_stained_glass',
+        'minecraft:purple_stained_glass_pane',
+    }
+    is_moody = (bp.get('scene') or {}).get('atmosphere') in ('gothic', 'night')
+
+    def draw_box(x0, y0, z0, x1, y1, z1, col, ao=1.0, outline=True, emissive=False):
         def pt(x, y, z):
             px, py, _ = proj(x, y, z)
             return (ox + px * scale, oy - py * scale)
 
         if cam_x > 0:
             p = [pt(x1, y0, z1), pt(x1, y0, z0), pt(x1, y1, z0), pt(x1, y1, z1)]
-            draw.polygon(p, fill=shade_col(col, 0.72 * ao))
+            draw.polygon(p, fill=shade_col(col, 0.70 * ao, emissive))
             mdraw.polygon(p, fill=255)
         else:
             p = [pt(x0, y0, z0), pt(x0, y0, z1), pt(x0, y1, z1), pt(x0, y1, z0)]
-            draw.polygon(p, fill=shade_col(col, 0.86 * ao))
+            draw.polygon(p, fill=shade_col(col, 0.84 * ao, emissive))
             mdraw.polygon(p, fill=255)
         if cam_y > 0:
             p = [pt(x0, y1, z1), pt(x1, y1, z1), pt(x1, y1, z0), pt(x0, y1, z0)]
-            draw.polygon(p, fill=shade_col(col, 1.06 * ao))
+            draw.polygon(p, fill=shade_col(col, 1.06 * ao, emissive))
             mdraw.polygon(p, fill=255)
         if cam_z > 0:
             p = [pt(x0, y0, z1), pt(x1, y0, z1), pt(x1, y1, z1), pt(x0, y1, z1)]
-            draw.polygon(p, fill=shade_col(col, 0.96 * ao))
+            draw.polygon(p, fill=shade_col(col, 0.96 * ao, emissive))
             mdraw.polygon(p, fill=255)
-            if outline:
+            if outline and not emissive:
                 draw.line(p + [p[0]], fill=shade_col(col, 0.80 * ao), width=1)
         else:
             p = [pt(x1, y0, z0), pt(x0, y0, z0), pt(x0, y1, z0), pt(x1, y1, z0)]
-            draw.polygon(p, fill=shade_col(col, 0.90 * ao))
+            draw.polygon(p, fill=shade_col(col, 0.90 * ao, emissive))
             mdraw.polygon(p, fill=255)
-            if outline:
+            if outline and not emissive:
                 draw.line(p + [p[0]], fill=shade_col(col, 0.76 * ao), width=1)
 
     def draw_local_box(cx, cy_, cz, lx0, ly0, lz0, lx1, ly1, lz1, facing, col, ao, outline=True):
@@ -215,6 +231,7 @@ def render_blueprint(bp, cat, yaw_deg=16.0, pitch_deg=5.0, img_w=640, img_h=960,
 
     for _, (x, y, z, bid, shape, col, st) in vox_sorted:
         ao = compute_ao(grid, cat, x, y, z)
+        em = is_moody and (bid in EMISSIVE_IDS)
         f = st.get('facing', 'n')
         if shape == 'slab':
             half = st.get('half', 'bottom')
@@ -255,7 +272,7 @@ def render_blueprint(bp, cat, yaw_deg=16.0, pitch_deg=5.0, img_w=640, img_h=960,
             r = 0.25 if shape == 'wall' else 0.14
             draw_box(x + 0.5 - r, y, z + 0.5 - r, x + 0.5 + r, y + 1, z + 0.5 + r, col, ao, outline=False)
         elif shape == 'pane':
-            draw_box(x + 0.42, y, z + 0.42, x + 0.58, y + 1, z + 0.58, col, ao, outline=False)
+            draw_box(x + 0.42, y, z + 0.42, x + 0.58, y + 1, z + 0.58, col, ao, outline=False, emissive=em)
         elif shape == 'sign':
             draw_local_box(x, y, z, -0.44, -0.20, 0.41, 0.44, 0.28, 0.5, f, col, ao, outline=False)
         elif shape == 'ladder':
@@ -265,11 +282,11 @@ def render_blueprint(bp, cat, yaw_deg=16.0, pitch_deg=5.0, img_w=640, img_h=960,
         elif shape == 'flower_pot':
             draw_box(x + 0.31, y, z + 0.31, x + 0.69, y + 0.38, z + 0.69, col, ao, outline=False)
         elif shape == 'lantern':
-            draw_box(x + 0.31, y + 0.2, z + 0.31, x + 0.69, y + 0.72, z + 0.69, col, ao, outline=False)
+            draw_box(x + 0.31, y + 0.2, z + 0.31, x + 0.69, y + 0.72, z + 0.69, col, ao, outline=False, emissive=True)
         elif shape == 'carpet':
             draw_box(x, y, z, x + 1, y + 0.08, z + 1, col, ao, outline=False)
         else:
-            draw_box(x, y, z, x + 1, y + 1, z + 1, col, ao)
+            draw_box(x, y, z, x + 1, y + 1, z + 1, col, ao, emissive=em)
 
     return img, np.array(mask_img) > 127
 
@@ -299,8 +316,10 @@ def main():
     bp = json.load(open(args.blueprint, encoding='utf-8'))
     cat = {b['id']: b for b in json.load(open(args.catalog, encoding='utf-8'))['blocks']}
 
-    front_raw, front_mask_raw = render_blueprint(bp, cat, yaw_deg=args.yaw, pitch_deg=args.pitch)
-    rear_raw, _ = render_blueprint(bp, cat, yaw_deg=args.yaw + 180.0, pitch_deg=14.0)
+    scene_bg_hex = (bp.get('scene') or {}).get('fogColor')
+    bg_col = hex_rgb(scene_bg_hex) if scene_bg_hex else (80, 83, 88)
+    front_raw, front_mask_raw = render_blueprint(bp, cat, yaw_deg=args.yaw, pitch_deg=args.pitch, bg=bg_col)
+    rear_raw, _ = render_blueprint(bp, cat, yaw_deg=args.yaw + 180.0, pitch_deg=14.0, bg=bg_col)
 
     front_crop, front_mask = tight_crop_pair(front_raw, front_mask_raw)
 
@@ -332,10 +351,18 @@ def main():
     ren_aspect = front_crop.height / max(1.0, front_crop.width)
     aspect_err = abs(ren_aspect - ref_aspect) / max(0.01, ref_aspect)
 
-    # Mean CIE-Lab color delta inside overlapping silhouette
+    # Mean CIE-Lab color delta + interior luminance correlation (structural facade likeness beyond outer contour!)
     ref_lab = rgb_to_lab(np.array(ref_panel))
     ren_lab = rgb_to_lab(np.array(ren_panel))
     mean_de = float(np.linalg.norm(ref_lab[inter] - ren_lab[inter], axis=-1).mean()) if inter.any() else 99.0
+    if inter.sum() > 20:
+        rl = ref_lab[inter, 0]
+        nl = ren_lab[inter, 0]
+        r_std = float(rl.std())
+        n_std = float(nl.std())
+        lum_corr = float(((rl - rl.mean()) * (nl - nl.mean())).mean() / (r_std * n_std)) if (r_std > 1e-4 and n_std > 1e-4) else 0.0
+    else:
+        lum_corr = 0.0
 
     # Build visual silhouette diff map: Green = match, Red = missing (in ref only), Cyan = extra (in render only)
     diff_arr = np.full((panel_h, canvas_w, 3), (38, 42, 50), dtype=np.uint8)
@@ -345,7 +372,7 @@ def main():
     diff_panel = Image.fromarray(diff_arr, 'RGB')
     ddraw = ImageDraw.Draw(diff_panel)
     ddraw.rectangle([(8, 8), (canvas_w - 8, 56)], fill=(15, 18, 26))
-    ddraw.text((16, 14), f'Silhouette IoU: {iou * 100:.1f}%  |  Aspect Err: {aspect_err * 100:.1f}%', fill=(240, 248, 255))
+    ddraw.text((16, 14), f'IoU: {iou * 100:.1f}% | Aspect Err: {aspect_err * 100:.1f}% | LumCorr: {lum_corr:.2f}', fill=(240, 248, 255))
     ddraw.text((16, 34), f'Green=Match  Red=Missing  Cyan=Extra  |  Lab dE={mean_de:.1f}', fill=(180, 200, 220))
 
     rear_panel = rear_raw.resize((int(round(rear_raw.width * panel_h / max(1, rear_raw.height))), panel_h), Image.NEAREST)
@@ -364,6 +391,7 @@ def main():
     metrics = {
         'silhouetteIoU': round(iou * 100.0, 2),
         'aspectRatioErrorPct': round(aspect_err * 100.0, 2),
+        'interiorLuminanceCorr': round(lum_corr, 3),
         'meanLabDeltaE': round(mean_de, 2),
         'refAspectHOverW': round(ref_aspect, 3),
         'renderAspectHOverW': round(ren_aspect, 3),

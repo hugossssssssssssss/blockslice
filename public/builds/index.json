@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T02:05:53.053Z",
+  "updatedAt": "2026-12-26T02:56:37.592Z",
   "builds": [
     {
       "id": "wraithveil-estate",
       "slug": "wraithveil-estate",
       "title": "Wraithveil Estate — Mansão Gótica",
-      "version": 1,
+      "version": 3,
       "createdAt": "2026-12-26T02:05:53.053Z",
-      "updatedAt": "2026-12-26T02:05:53.053Z",
+      "updatedAt": "2026-12-26T02:56:37.592Z",
       "dimensions": {
         "x": 47,
         "y": 50,
         "z": 29
       },
-      "totalBlocks": 5854,
+      "totalBlocks": 6013,
       "layerCount": 50,
       "referenceImages": [
         "builds/images/wraithveil-estate-1.webp"
       ],
-      "summary": "Mansão gótica sombria em 50 camadas (47×50×29) calibrada por visão computacional: telhados íngremes de ardósia profunda com 4 pontas enroladas e crista de barras de ferro, janelas em roxo/magenta brilhante, chaminé alta com correntes e fumaça mágica."
+      "summary": "Mansão gótica sombria em 50 camadas (47×50×29) com cena crepuscular roxa, sombras reais e brilho mágico: telhados curvos de ardósia profunda com 4 pontas enroladas, chaminé esculpida com correntes, fumaça violeta e janelas luminosas."
     },
     {
       "id": "maroon-fort",
       "slug": "maroon-fort",
       "title": "Maroon Fort — Castelo Carmesim",
-      "version": 4,
+      "version": 5,
       "createdAt": "2026-12-26T00:27:20.617Z",
-      "updatedAt": "2026-12-26T01:35:47.121Z",
+      "updatedAt": "2026-12-26T02:55:12.608Z",
       "dimensions": {
         "x": 48,
         "y": 81,
@@ -44,9 +44,9 @@
       "id": "medieval-cottage",
       "slug": "medieval-cottage",
       "title": "Casa Medieval de Sobrevivência",
-      "version": 1,
+      "version": 2,
       "createdAt": "2026-12-25T23:16:03.046Z",
-      "updatedAt": "2026-12-25T23:16:03.046Z",
+      "updatedAt": "2026-12-26T02:55:12.571Z",
       "dimensions": {
         "x": 11,
         "y": 10,

@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { getBlockDef } from '../data/catalog';
+import {
+  computeEffectiveEmissiveIntensity,
+  getBlockEmissiveSpec,
+} from './atmosphere';
 import type { BlockDef, TexturePattern } from '../types/blueprint';
 
 export type FaceKey = 'top' | 'side' | 'bottom';
@@ -291,6 +295,76 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
       break;
     }
 
+    case 'shroomlight': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const spot = ((x * 5 + y * 3) % 7 === 0) || (x >= 5 && x <= 10 && y >= 5 && y <= 10 && rand() < 0.4);
+          setPx(x, y, spot ? shadeRgb(accent, (rand() - 0.5) * 18) : shadeRgb(color, (rand() - 0.5) * 22));
+        }
+      }
+      break;
+    }
+
+    case 'amethyst': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const facet = Math.abs((x + y) % 8 - 4) + Math.abs((x - y + 16) % 8 - 4);
+          let c = shadeRgb(color, (4 - facet) * 7 + (rand() - 0.5) * 12);
+          if (facet <= 1) c = mixRgb(c, accent, 0.65);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'cobweb': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const dx = Math.abs(x - 7.5);
+          const dy = Math.abs(y - 7.5);
+          const strand =
+            Math.abs(dx - dy) < 0.8 ||
+            Math.abs(dx) < 0.8 ||
+            Math.abs(dy) < 0.8 ||
+            Math.abs(Math.hypot(dx, dy) - 4.2) < 0.7 ||
+            Math.abs(Math.hypot(dx, dy) - 7.1) < 0.7;
+          setPx(x, y, strand ? shadeRgb(color, (rand() - 0.5) * 12) : accent, strand ? 215 : 0);
+        }
+      }
+      break;
+    }
+
+    case 'snow': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const drift = Math.sin(x * 0.5 + y * 0.35) * 4;
+          setPx(x, y, shadeRgb(color, drift + (rand() - 0.5) * 7));
+        }
+      }
+      break;
+    }
+
+    case 'ice': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const streak = (x + y === 6 || x + y === 17 || x + y === 23) && x % 3 !== 0;
+          setPx(x, y, streak ? accent : shadeRgb(color, (rand() - 0.5) * 10), blockDef.texture.transparent ? 175 : 255);
+        }
+      }
+      break;
+    }
+
+    case 'gilded_blackstone': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          const gold = r < 0.17 || ((x === 5 || x === 11) && (y === 4 || y === 11));
+          setPx(x, y, gold ? shadeRgb(accent, (rand() - 0.5) * 20) : shadeRgb(color, (rand() - 0.5) * 16));
+        }
+      }
+      break;
+    }
+
     case 'cobble':
     case 'mossy_cobble': {
       for (let y = 0; y < 16; y++) {
@@ -404,6 +478,8 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
     }
 
     case 'glass': {
+      const isStained = blockDef.id.includes('stained_glass');
+      const fillAlpha = isStained ? 112 : 68;
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
           const isFrame = x === 0 || y === 0 || x === 15 || y === 15;
@@ -416,7 +492,7 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
           } else if (isGlint) {
             setPx(x, y, [255, 255, 255], 200);
           } else {
-            setPx(x, y, color, 72);
+            setPx(x, y, color, fillAlpha);
           }
         }
       }
@@ -733,6 +809,7 @@ export class TextureLibrary {
   private threeTextures = new Map<string, THREE.CanvasTexture>();
   private threeMaterials = new Map<string, THREE.MeshLambertMaterial[]>();
   private swatchUrls = new Map<string, string>();
+  private emissiveBoost = 0.85;
 
   getFaceCanvas(blockId: string, face: FaceKey = 'side'): HTMLCanvasElement {
     const key = `${blockId}:${face}`;
@@ -762,6 +839,31 @@ export class TextureLibrary {
     return tex;
   }
 
+  private applyEmissiveToMaterial(blockId: string, mat: THREE.MeshLambertMaterial): void {
+    const spec = getBlockEmissiveSpec(blockId);
+    const intensity = computeEffectiveEmissiveIntensity(blockId, this.emissiveBoost);
+    if (spec && intensity > 0) {
+      mat.emissive.set(spec.color);
+      mat.emissiveIntensity = intensity;
+    } else {
+      mat.emissive.setHex(0x000000);
+      mat.emissiveIntensity = 0;
+    }
+  }
+
+  updateEmissiveBoost(emissiveBoost: number): void {
+    if (Math.abs(this.emissiveBoost - emissiveBoost) < 0.01) return;
+    this.emissiveBoost = emissiveBoost;
+    for (const [blockId, set] of this.threeMaterials.entries()) {
+      const seen = new Set<THREE.MeshLambertMaterial>();
+      for (const m of set) {
+        if (seen.has(m)) continue;
+        seen.add(m);
+        this.applyEmissiveToMaterial(blockId, m);
+      }
+    }
+  }
+
   getThreeMaterialSet(blockId: string): THREE.MeshLambertMaterial[] {
     const cached = this.threeMaterials.get(blockId);
     if (cached) return cached;
@@ -773,15 +875,19 @@ export class TextureLibrary {
       def.texture.pattern === 'flower' ||
       def.texture.pattern === 'iron_bars' ||
       def.texture.pattern === 'chain' ||
-      def.texture.pattern === 'ladder';
+      def.texture.pattern === 'ladder' ||
+      def.texture.pattern === 'cobweb';
 
-    const makeMat = (face: FaceKey) =>
-      new THREE.MeshLambertMaterial({
+    const makeMat = (face: FaceKey) => {
+      const mat = new THREE.MeshLambertMaterial({
         map: this.getThreeTexture(blockId, face),
         transparent: isTransparent,
         alphaTest: isAlphaCutout ? 0.5 : 0,
         side: def.shape === 'cross' || def.shape === 'pane' ? THREE.DoubleSide : THREE.FrontSide,
       });
+      this.applyEmissiveToMaterial(blockId, mat);
+      return mat;
+    };
 
     const sideMat = makeMat('side');
     const topMat =
