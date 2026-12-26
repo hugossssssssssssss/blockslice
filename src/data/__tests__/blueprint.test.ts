@@ -117,4 +117,22 @@ describe('blueprint validation & materials', () => {
     expect(doorLower?.blockId).toBe('minecraft:spruce_door');
     expect(doorLower?.state).toEqual({ facing: 'n', part: 'lower' });
   });
+
+  it('preserves optional scene preset metadata during validateBlueprint', () => {
+    const withScene = {
+      ...VALID_BP,
+      scene: {
+        atmosphere: 'gothic' as const,
+        skyTop: '#3b3659',
+        cameraYawDeg: -23,
+        cameraPitchDeg: 9,
+      },
+    };
+    const res = validateBlueprint(withScene);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.blueprint.scene?.atmosphere).toBe('gothic');
+      expect(res.blueprint.scene?.cameraYawDeg).toBe(-23);
+    }
+  });
 });

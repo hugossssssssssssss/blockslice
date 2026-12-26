@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeCameraPose,
   computeEffectiveEmissiveIntensity,
+  computeHorizonFog,
   extractAccentLights,
   resolveAtmosphere,
 } from '../atmosphere';
@@ -9,17 +10,22 @@ import { voxelKey } from '../../data/blueprint';
 import type { ResolvedVoxel } from '../../types/blueprint';
 
 describe('atmosphere & photo-matched scene engine', () => {
-  it('resolves per-build photo scene presets and softens shadows while slicing layers', () => {
+  it('resolves distinct gothic vs daylight presets and softens shadows while slicing layers', () => {
     const fullGothic = resolveAtmosphere(
       'photo',
       { atmosphere: 'gothic', skyTop: '#3e3a5a', groundStyle: 'gothic_mist' },
       'full',
     );
+    const daylight = resolveAtmosphere(
+      'daylight',
+      { atmosphere: 'gothic', skyTop: '#3e3a5a' },
+      'full',
+    );
     expect(fullGothic.presetId).toBe('gothic');
-    expect(fullGothic.skyTop).toBe('#3e3a5a');
+    expect(daylight.presetId).toBe('daylight');
+    expect(fullGothic.skyTop).not.toBe(daylight.skyTop);
     expect(fullGothic.shadowEnabled).toBe(true);
-    expect(fullGothic.shadowIntensity).toBeGreaterThan(0.5);
-    expect(fullGothic.bloomStrength).toBeGreaterThan(0.3);
+    expect(fullGothic.glowHaloOpacity).toBeGreaterThan(daylight.glowHaloOpacity);
 
     const slicingGothic = resolveAtmosphere(
       'photo',
@@ -32,17 +38,24 @@ describe('atmosphere & photo-matched scene engine', () => {
     const clean = resolveAtmosphere('clean', { atmosphere: 'gothic' }, 'full');
     expect(clean.shadowEnabled).toBe(false);
     expect(clean.showSkyDome).toBe(false);
-    expect(clean.bloomStrength).toBe(0);
+    expect(clean.enableHorizonFog).toBe(false);
+  });
+
+  it('places linear horizon fog strictly behind the build so voxels stay 100% haze-free', () => {
+    const pose = computeCameraPose('photo', { x: 48, y: 81, z: 31 }, { cameraYawDeg: 16, cameraPitchDeg: 6 });
+    const fog = computeHorizonFog({ x: 48, y: 81, z: 31 }, pose.distance);
+    expect(fog.near).toBeGreaterThan(pose.distance * 1.45);
+    expect(fog.far).toBeGreaterThan(fog.near + 100);
   });
 
   it('activates mood-only magical window/smoke glow in gothic/night modes and lantern glow everywhere', () => {
-    expect(computeEffectiveEmissiveIntensity('minecraft:lantern', 0.7)).toBeGreaterThan(0.8);
-    expect(computeEffectiveEmissiveIntensity('minecraft:magenta_stained_glass_pane', 0.7)).toBe(0);
-    expect(computeEffectiveEmissiveIntensity('minecraft:magenta_stained_glass_pane', 1.25)).toBeGreaterThan(0.9);
+    expect(computeEffectiveEmissiveIntensity('minecraft:lantern', 0.65)).toBeGreaterThan(0.8);
+    expect(computeEffectiveEmissiveIntensity('minecraft:magenta_stained_glass_pane', 0.65)).toBe(0);
+    expect(computeEffectiveEmissiveIntensity('minecraft:magenta_stained_glass_pane', 1.35)).toBeGreaterThan(0.9);
     expect(computeEffectiveEmissiveIntensity('minecraft:cobblestone', 1.4)).toBe(0);
   });
 
-  it('clusters glowing blocks into bounded facade accent point lights', () => {
+  it('clusters glowing blocks into bounded facade accent point lights with halo colors', () => {
     const voxels = new Map<string, ResolvedVoxel>();
     const add = (x: number, y: number, z: number, blockId: string) =>
       voxels.set(voxelKey(x, y, z), { x, y, z, blockId });
@@ -52,10 +65,11 @@ describe('atmosphere & photo-matched scene engine', () => {
     add(20, 12, 10, 'minecraft:magenta_glazed_terracotta');
     add(5, 2, 5, 'minecraft:cobblestone');
 
-    const lights = extractAccentLights(voxels, { x: 30, y: 30, z: 20 }, 1.25, 6);
+    const lights = extractAccentLights(voxels, { x: 30, y: 30, z: 20 }, 1.35, 6);
     expect(lights.length).toBe(2);
     expect(lights.some((l) => l.color === '#ffaa3b')).toBe(true);
     expect(lights.some((l) => l.color === '#e040fb')).toBe(true);
+    expect(lights.every((l) => l.haloScale > 3)).toBe(true);
 
     const none = extractAccentLights(voxels, { x: 30, y: 30, z: 20 }, 0.2, 6);
     expect(none).toHaveLength(0);
@@ -68,7 +82,6 @@ describe('atmosphere & photo-matched scene engine', () => {
       { cameraYawDeg: -23, cameraPitchDeg: 9 },
       34,
     );
-    // Negative yaw => camera on -X (left), +Z (front), slightly elevated
     expect(pose.position[0]).toBeLessThan(0);
     expect(pose.position[2]).toBeGreaterThan(0);
     expect(pose.position[1]).toBeGreaterThan(pose.target[1]);

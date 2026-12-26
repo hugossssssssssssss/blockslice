@@ -110,7 +110,7 @@ describe('shapes3d geometry and layer visibility', () => {
     expect(resolveLayersToRebuild('all', 10, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
-  it('batches same-blockId cube voxels into a single InstancedMesh per layer with exact voxelKey mapping', () => {
+  it('batches cubes AND stairs/slabs/walls per blockId into InstancedMesh with exact voxelKey mapping', () => {
     const textures = new TextureLibrary();
     const voxels = new Map<string, ResolvedVoxel>();
     const list: ResolvedVoxel[] = [
@@ -128,11 +128,14 @@ describe('shapes3d geometry and layer visibility', () => {
         instanced.push(child as THREE.InstancedMesh);
       }
     });
-    expect(instanced.length).toBe(1);
-    expect(instanced[0].count).toBe(3);
-    expect(instanced[0].userData.blockId).toBe('minecraft:calcite');
-    expect(instanced[0].userData.voxelKeys).toEqual(['0,2,0', '1,2,0', '2,2,0']);
-    expect(instanced[0].instanceColor).not.toBeNull();
+    expect(instanced.length).toBe(2);
+    const calciteInst = instanced.find((m) => m.userData.blockId === 'minecraft:calcite')!;
+    const stairsInst = instanced.find((m) => m.userData.blockId === 'minecraft:stone_brick_stairs')!;
+    expect(calciteInst.count).toBe(3);
+    expect(calciteInst.userData.voxelKeys).toEqual(['0,2,0', '1,2,0', '2,2,0']);
+    expect(calciteInst.instanceColor).not.toBeNull();
+    expect(stairsInst.count).toBe(2);
+    expect(stairsInst.userData.voxelKeys).toEqual(['3,2,0', '3,2,0']);
 
     textures.dispose();
   });

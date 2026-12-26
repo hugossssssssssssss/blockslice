@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  Check,
   Eye,
   Pencil,
   RotateCcw,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { getBlockDef } from '../data/catalog';
 import { useWakeLock } from '../hooks/useWakeLock';
-import { useBuildStore, type SliceMode } from '../state/useBuildStore';
+import { useBuildStore } from '../state/useBuildStore';
 import { Viewport3D } from './Viewport3D';
 import { Viewport2D } from './Viewport2D';
 import { LayerRail } from './LayerRail';
@@ -31,12 +32,6 @@ type PickerTarget =
   | { kind: 'single-3d'; voxelKey: string }
   | { kind: 'global-swap'; fromBlockId: string }
   | null;
-
-const SLICE_LABELS: Record<SliceMode, string> = {
-  accumulated: 'Acumulado',
-  layer: 'Só camada',
-  full: 'Inteira',
-};
 
 export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
   const [refOpen, setRefOpen] = useState(false);
@@ -60,7 +55,6 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
   const versionConflict = useBuildStore((s) => s.versionConflict);
 
   const setViewMode = useBuildStore((s) => s.setViewMode);
-  const setSliceMode = useBuildStore((s) => s.setSliceMode);
   const toggleGhost2D = useBuildStore((s) => s.toggleGhost2D);
   const setEditMode = useBuildStore((s) => s.setEditMode);
   const setActiveBrush = useBuildStore((s) => s.setActiveBrush);
@@ -78,11 +72,6 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
       </div>
     );
   }
-
-  const cycleSlice = () => {
-    const order: SliceMode[] = ['accumulated', 'layer', 'full'];
-    setSliceMode(order[(order.indexOf(sliceMode) + 1) % order.length]);
-  };
 
   const handle3DTap = (key: string | null) => {
     if (editMode) {
@@ -126,85 +115,35 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
           : null;
 
   const show2DEditorToolbar = editMode && viewMode === '2d' && !show2DMaterialsOverlay;
+  const showSecondaryBar = editMode || viewMode === '2d';
+  const showLayerRail = viewMode === '2d' || sliceMode !== 'full';
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0B0E14] text-slate-100">
-      {/* Top Chrome Bar */}
+      {/* Slim Single-Row Top Bar (expands secondary controls only in 2D or Edit mode) */}
       <header
-        className={`safe-pt z-20 border-b px-3 pb-2 pt-2 backdrop-blur-md transition-colors ${
+        className={`safe-pt z-20 border-b px-2.5 pb-1.5 pt-1.5 backdrop-blur-md transition-colors ${
           editMode
-            ? 'border-amber-500/40 bg-amber-950/50'
-            : 'border-slate-800/80 bg-[#131822]/92'
+            ? 'border-amber-500/40 bg-amber-950/55'
+            : 'border-white/8 bg-[#111622]/85'
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <button
               type="button"
               aria-label="Voltar para biblioteca"
               onClick={onBack}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1F2736] text-slate-200"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/8 text-slate-200 active:bg-white/15"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-white">{blueprint.title}</h1>
-              <p className="text-[10px] text-slate-400">
-                {blueprint.dimensions.x}×{blueprint.dimensions.y}×{blueprint.dimensions.z}
-                {editMode ? ' · Modo Edição' : ''}
-              </p>
-            </div>
+            <h1 className="truncate text-xs font-bold text-white">{blueprint.title}</h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {blueprint.referenceImages.length > 0 && (
-              <button
-                type="button"
-                aria-label="Ver foto de referência"
-                onClick={() => setRefOpen(true)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1F2736] text-slate-200"
-              >
-                <Camera className="h-4 w-4" />
-              </button>
-            )}
-
-            {wakeLock.supported && (
-              <button
-                type="button"
-                aria-label={wakeLock.active ? 'Desativar tela acesa' : 'Manter tela acesa'}
-                aria-pressed={wakeLock.active}
-                onClick={() => void wakeLock.toggle()}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                  wakeLock.active
-                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/50'
-                    : 'bg-[#1F2736] text-slate-300'
-                }`}
-              >
-                <Sun className="h-4 w-4" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              aria-pressed={editMode}
-              disabled={versionConflict !== null}
-              onClick={toggleEdit}
-              className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:opacity-40 ${
-                editMode
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-[#1F2736] text-slate-200'
-              }`}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              {editMode ? 'Concluir' : 'Editar'}
-            </button>
-          </div>
-        </div>
-
-        {/* Sub-bar: 3D/2D Switch + Slice Mode / Edit Undo Bar */}
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <div className="inline-flex rounded-xl bg-[#0B0E14] p-0.5 ring-1 ring-slate-800">
+          <div className="flex shrink-0 items-center gap-1">
+            {/* Compact 3D / 2D segmented switch */}
+            <div className="inline-flex rounded-xl bg-[#0B0E14]/90 p-0.5 ring-1 ring-white/10">
               <button
                 type="button"
                 onClick={() => {
@@ -212,7 +151,7 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
                   setShow2DMaterialsOverlay(false);
                   setViewMode('3d');
                 }}
-                className={`min-h-[34px] rounded-lg px-3 text-xs font-bold transition ${
+                className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
                   viewMode === '3d' ? 'bg-sky-500 text-slate-950' : 'text-slate-400'
                 }`}
               >
@@ -225,7 +164,7 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
                   setShow2DMaterialsOverlay(false);
                   setViewMode('2d');
                 }}
-                className={`min-h-[34px] rounded-lg px-3 text-xs font-bold transition ${
+                className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
                   viewMode === '2d' ? 'bg-sky-500 text-slate-950' : 'text-slate-400'
                 }`}
               >
@@ -233,58 +172,98 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
               </button>
             </div>
 
-            {viewMode === '3d' ? (
+            {blueprint.referenceImages.length > 0 && (
               <button
                 type="button"
-                onClick={cycleSlice}
-                className="flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#1F2736] px-2.5 text-xs font-medium text-slate-200"
+                aria-label="Ver foto de referência"
+                onClick={() => setRefOpen(true)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/8 text-slate-200 active:bg-white/15"
               >
-                <Eye className="h-3.5 w-3.5 text-sky-400" />
-                {SLICE_LABELS[sliceMode]}
-              </button>
-            ) : (
-              <button
-                type="button"
-                aria-pressed={ghost2D}
-                onClick={toggleGhost2D}
-                className={`flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition ${
-                  ghost2D
-                    ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
-                    : 'bg-[#1F2736] text-slate-400'
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                Fantasma Y-1
+                <Camera className="h-4 w-4" />
               </button>
             )}
-          </div>
 
-          {editMode && (
-            <div className="flex items-center gap-1.5">
+            {wakeLock.supported && (
               <button
                 type="button"
-                aria-label="Desfazer"
-                disabled={undoStack.length === 0}
-                onClick={undo}
-                className="flex min-h-[36px] items-center gap-1 rounded-xl bg-[#1F2736] px-2.5 text-xs font-medium text-slate-100 disabled:opacity-35"
+                aria-label={wakeLock.active ? 'Desativar tela acesa' : 'Manter tela acesa'}
+                aria-pressed={wakeLock.active}
+                onClick={() => void wakeLock.toggle()}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
+                  wakeLock.active
+                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/50'
+                    : 'bg-white/8 text-slate-300'
+                }`}
               >
-                <Undo2 className="h-3.5 w-3.5" />
-                Desfazer
+                <Sun className="h-4 w-4" />
               </button>
-              {hasLocalEdits && (
+            )}
+
+            <button
+              type="button"
+              aria-label={editMode ? 'Concluir edição' : 'Editar'}
+              aria-pressed={editMode}
+              disabled={versionConflict !== null}
+              onClick={toggleEdit}
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition disabled:opacity-40 ${
+                editMode
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-white/8 text-slate-200 active:bg-white/15'
+              }`}
+            >
+              {editMode ? <Check className="h-4 w-4 stroke-[2.5]" /> : <Pencil className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Context sub-bar ONLY shown in 2D or Edit mode */}
+        {showSecondaryBar && (
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <div>
+              {viewMode === '2d' && (
                 <button
                   type="button"
-                  aria-label="Restaurar original"
-                  onClick={() => setConfirmRestore(true)}
-                  className="flex min-h-[36px] items-center gap-1 rounded-xl bg-rose-500/20 px-2.5 text-xs font-medium text-rose-200 ring-1 ring-rose-500/35"
+                  aria-pressed={ghost2D}
+                  onClick={toggleGhost2D}
+                  className={`flex min-h-[32px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition ${
+                    ghost2D
+                      ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
+                      : 'bg-[#1F2736] text-slate-400'
+                  }`}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Restaurar
+                  <Eye className="h-3.5 w-3.5" />
+                  Fantasma Y-1
                 </button>
               )}
             </div>
-          )}
-        </div>
+
+            {editMode && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Desfazer"
+                  disabled={undoStack.length === 0}
+                  onClick={undo}
+                  className="flex min-h-[32px] items-center gap-1 rounded-xl bg-[#1F2736] px-2.5 text-xs font-medium text-slate-100 disabled:opacity-35"
+                >
+                  <Undo2 className="h-3.5 w-3.5" />
+                  Desfazer
+                </button>
+                {hasLocalEdits && (
+                  <button
+                    type="button"
+                    aria-label="Restaurar original"
+                    onClick={() => setConfirmRestore(true)}
+                    className="flex min-h-[32px] items-center gap-1 rounded-xl bg-rose-500/20 px-2.5 text-xs font-medium text-rose-200 ring-1 ring-rose-500/35"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Restaurar
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
       {/* Remote Version Conflict Banner */}
@@ -326,7 +305,7 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
         {viewMode === '3d' ? <Viewport3D onVoxelTap={handle3DTap} /> : <Viewport2D />}
 
         <InspectorPill />
-        <LayerRail />
+        {showLayerRail && <LayerRail />}
 
         {editMode && viewMode === '3d' && (
           <EditPopover3D

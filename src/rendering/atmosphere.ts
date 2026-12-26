@@ -15,7 +15,7 @@ export interface ResolvedAtmosphere {
   skyHorizon: string;
   skyBottom: string;
   fogColor: string;
-  fogDensity: number;
+  enableHorizonFog: boolean;
   groundStyle: GroundStyle;
   groundColor: string;
   groundEdgeColor: string;
@@ -30,10 +30,8 @@ export interface ResolvedAtmosphere {
   shadowEnabled: boolean;
   shadowIntensity: number;
   exposure: number;
-  bloomStrength: number;
-  bloomRadius: number;
-  bloomThreshold: number;
   emissiveBoost: number;
+  glowHaloOpacity: number;
   gridOpacity: number;
   showSkyDome: boolean;
 }
@@ -43,7 +41,6 @@ export interface EmissiveBlockSpec {
   intensity: number;
   /** Only glow strongly in moody/atmospheric presets (e.g. stained glass / wool glow) */
   moodOnly?: boolean;
-  /** Casts a soft local point light when clustered */
   lightColor?: string;
   lightPower?: number;
   lightDistance?: number;
@@ -57,6 +54,8 @@ export interface AccentLightCluster {
   color: string;
   power: number;
   distance: number;
+  haloColor: string;
+  haloScale: number;
 }
 
 export type CameraPresetId = 'photo' | 'iso' | 'front' | 'top' | 'reset';
@@ -64,143 +63,134 @@ export type CameraPresetId = 'photo' | 'iso' | 'front' | 'top' | 'reset';
 export interface CameraPose {
   position: [number, number, number];
   target: [number, number, number];
+  distance: number;
   maxDistance: number;
 }
 
 const BASE_PRESETS: Record<AtmospherePresetId, Omit<ResolvedAtmosphere, 'presetId'>> = {
   gothic: {
-    skyTop: '#35314f',
-    skyHorizon: '#595377',
-    skyBottom: '#2d2942',
-    fogColor: '#4c4769',
-    fogDensity: 0.0042,
+    skyTop: '#2e294a',
+    skyHorizon: '#564e7a',
+    skyBottom: '#26213d',
+    fogColor: '#4c456d',
+    enableHorizonFog: true,
     groundStyle: 'gothic_mist',
-    groundColor: '#524b5d',
-    groundEdgeColor: '#3a3552',
-    sunDirection: [-0.55, 0.92, 0.72],
-    sunColor: '#e9defa',
-    sunIntensity: 1.55,
-    hemiSky: '#a89fd4',
-    hemiGround: '#2f293c',
-    hemiIntensity: 0.92,
-    fillColor: '#9c78d8',
-    fillIntensity: 0.45,
+    groundColor: '#4e4760',
+    groundEdgeColor: '#373250',
+    sunDirection: [-0.52, 0.9, 0.75],
+    sunColor: '#efe6ff',
+    sunIntensity: 1.75,
+    hemiSky: '#b7aee3',
+    hemiGround: '#2f2940',
+    hemiIntensity: 1.0,
+    fillColor: '#a67de6',
+    fillIntensity: 0.48,
     shadowEnabled: true,
-    shadowIntensity: 0.68,
-    exposure: 1.06,
-    bloomStrength: 0.42,
-    bloomRadius: 0.55,
-    bloomThreshold: 0.96,
-    emissiveBoost: 1.25,
-    gridOpacity: 0.14,
+    shadowIntensity: 0.65,
+    exposure: 1.08,
+    emissiveBoost: 1.35,
+    glowHaloOpacity: 0.52,
+    gridOpacity: 0.12,
     showSkyDome: true,
   },
   daylight: {
-    skyTop: '#4e96db',
-    skyHorizon: '#b9def7',
-    skyBottom: '#7ea47a',
-    fogColor: '#b5d6ef',
-    fogDensity: 0.0028,
+    skyTop: '#358be0',
+    skyHorizon: '#bfe6ff',
+    skyBottom: '#78a66e',
+    fogColor: '#bfe6ff',
+    enableHorizonFog: true,
     groundStyle: 'grass',
-    groundColor: '#5c8c42',
-    groundEdgeColor: '#6f9c58',
-    sunDirection: [-0.48, 0.95, 0.62],
-    sunColor: '#fff6df',
-    sunIntensity: 2.05,
-    hemiSky: '#c7e3ff',
-    hemiGround: '#4a5a3a',
-    hemiIntensity: 0.95,
+    groundColor: '#5b8f3e',
+    groundEdgeColor: '#76ab5c',
+    sunDirection: [-0.46, 0.96, 0.64],
+    sunColor: '#fff9e8',
+    sunIntensity: 2.15,
+    hemiSky: '#d9eeff',
+    hemiGround: '#546b42',
+    hemiIntensity: 1.05,
     fillColor: '#9bc4f2',
-    fillIntensity: 0.36,
+    fillIntensity: 0.35,
     shadowEnabled: true,
-    shadowIntensity: 0.58,
-    exposure: 1.04,
-    bloomStrength: 0.16,
-    bloomRadius: 0.4,
-    bloomThreshold: 1.18,
-    emissiveBoost: 0.7,
-    gridOpacity: 0.16,
+    shadowIntensity: 0.55,
+    exposure: 1.06,
+    emissiveBoost: 0.65,
+    glowHaloOpacity: 0.18,
+    gridOpacity: 0.14,
     showSkyDome: true,
   },
   golden: {
-    skyTop: '#3e5c8c',
-    skyHorizon: '#e8a26a',
-    skyBottom: '#5a4341',
-    fogColor: '#c98e6b',
-    fogDensity: 0.0036,
+    skyTop: '#355387',
+    skyHorizon: '#f0a668',
+    skyBottom: '#573f3d',
+    fogColor: '#df9c6c',
+    enableHorizonFog: true,
     groundStyle: 'grass',
-    groundColor: '#586d3c',
-    groundEdgeColor: '#6b5c49',
-    sunDirection: [-0.72, 0.52, 0.58],
-    sunColor: '#ffc57a',
-    sunIntensity: 2.15,
-    hemiSky: '#f5c79e',
-    hemiGround: '#3d3338',
-    hemiIntensity: 0.82,
+    groundColor: '#586e3c',
+    groundEdgeColor: '#6f5d48',
+    sunDirection: [-0.72, 0.54, 0.58],
+    sunColor: '#ffc87d',
+    sunIntensity: 2.2,
+    hemiSky: '#f7cca6',
+    hemiGround: '#3e3338',
+    hemiIntensity: 0.88,
     fillColor: '#7a96cc',
     fillIntensity: 0.4,
     shadowEnabled: true,
-    shadowIntensity: 0.66,
-    exposure: 1.05,
-    bloomStrength: 0.32,
-    bloomRadius: 0.5,
-    bloomThreshold: 0.94,
+    shadowIntensity: 0.64,
+    exposure: 1.06,
     emissiveBoost: 1.05,
-    gridOpacity: 0.14,
+    glowHaloOpacity: 0.38,
+    gridOpacity: 0.12,
     showSkyDome: true,
   },
   night: {
-    skyTop: '#0d1428',
-    skyHorizon: '#1f2b4d',
-    skyBottom: '#111626',
-    fogColor: '#19233f',
-    fogDensity: 0.0046,
+    skyTop: '#080e20',
+    skyHorizon: '#182546',
+    skyBottom: '#0d1221',
+    fogColor: '#16213e',
+    enableHorizonFog: true,
     groundStyle: 'stone',
-    groundColor: '#252b3b',
-    groundEdgeColor: '#181e2d',
+    groundColor: '#23293a',
+    groundEdgeColor: '#151b2a',
     sunDirection: [-0.4, 0.85, 0.68],
-    sunColor: '#9fbcf0',
-    sunIntensity: 0.92,
-    hemiSky: '#5874ad',
-    hemiGround: '#161b29',
-    hemiIntensity: 0.62,
-    fillColor: '#7e6bc4',
-    fillIntensity: 0.32,
+    sunColor: '#a6c4f5',
+    sunIntensity: 1.02,
+    hemiSky: '#6380bd',
+    hemiGround: '#181e2e',
+    hemiIntensity: 0.7,
+    fillColor: '#856fd1',
+    fillIntensity: 0.36,
     shadowEnabled: true,
-    shadowIntensity: 0.72,
-    exposure: 1.08,
-    bloomStrength: 0.55,
-    bloomRadius: 0.62,
-    bloomThreshold: 0.82,
-    emissiveBoost: 1.45,
-    gridOpacity: 0.16,
+    shadowIntensity: 0.7,
+    exposure: 1.1,
+    emissiveBoost: 1.55,
+    glowHaloOpacity: 0.68,
+    gridOpacity: 0.14,
     showSkyDome: true,
   },
   studio: {
-    skyTop: '#4a4e57',
-    skyHorizon: '#636873',
-    skyBottom: '#41454e',
-    fogColor: '#5b606b',
-    fogDensity: 0.0032,
+    skyTop: '#484d57',
+    skyHorizon: '#636874',
+    skyBottom: '#3e424c',
+    fogColor: '#5b606c',
+    enableHorizonFog: true,
     groundStyle: 'studio',
-    groundColor: '#575b65',
-    groundEdgeColor: '#4a4e57',
+    groundColor: '#565a64',
+    groundEdgeColor: '#484d57',
     sunDirection: [-0.52, 0.92, 0.68],
-    sunColor: '#fff5e4',
-    sunIntensity: 1.85,
-    hemiSky: '#e8eefc',
-    hemiGround: '#3d424e',
-    hemiIntensity: 0.96,
+    sunColor: '#fff6e8',
+    sunIntensity: 1.95,
+    hemiSky: '#ecf1ff',
+    hemiGround: '#3f4552',
+    hemiIntensity: 1.0,
     fillColor: '#a8c2e8',
     fillIntensity: 0.42,
     shadowEnabled: true,
-    shadowIntensity: 0.6,
-    exposure: 1.04,
-    bloomStrength: 0.22,
-    bloomRadius: 0.45,
-    bloomThreshold: 1.15,
+    shadowIntensity: 0.58,
+    exposure: 1.05,
     emissiveBoost: 0.85,
-    gridOpacity: 0.14,
+    glowHaloOpacity: 0.25,
+    gridOpacity: 0.12,
     showSkyDome: true,
   },
   clean: {
@@ -208,25 +198,23 @@ const BASE_PRESETS: Record<AtmospherePresetId, Omit<ResolvedAtmosphere, 'presetI
     skyHorizon: '#0B0E14',
     skyBottom: '#0B0E14',
     fogColor: '#0B0E14',
-    fogDensity: 0,
+    enableHorizonFog: false,
     groundStyle: 'none',
     groundColor: '#0B0E14',
     groundEdgeColor: '#0B0E14',
     sunDirection: [-0.5, 0.9, 0.65],
-    sunColor: '#fff7ea',
-    sunIntensity: 1.4,
+    sunColor: '#fff8ec',
+    sunIntensity: 1.45,
     hemiSky: '#f2f6ff',
-    hemiGround: '#2a3346',
-    hemiIntensity: 1.05,
+    hemiGround: '#2d374a',
+    hemiIntensity: 1.1,
     fillColor: '#9bbdf2',
     fillIntensity: 0.5,
     shadowEnabled: false,
     shadowIntensity: 0,
-    exposure: 1.0,
-    bloomStrength: 0,
-    bloomRadius: 0,
-    bloomThreshold: 1.5,
-    emissiveBoost: 0.2,
+    exposure: 1.02,
+    emissiveBoost: 0.18,
+    glowHaloOpacity: 0,
     gridOpacity: 1,
     showSkyDome: false,
   },
@@ -241,7 +229,6 @@ export function resolveAtmosphere(
     mode === 'photo' ? scenePreset?.atmosphere ?? 'daylight' : mode;
   const base = BASE_PRESETS[effectiveId];
 
-  // Apply per-build photo color overrides only when viewing in 'photo' mode
   const applyBuildOverrides = mode === 'photo' && scenePreset && effectiveId !== 'clean';
   const resolved: ResolvedAtmosphere = {
     presetId: effectiveId,
@@ -252,7 +239,6 @@ export function resolveAtmosphere(
           skyHorizon: scenePreset.skyHorizon ?? base.skyHorizon,
           skyBottom: scenePreset.skyBottom ?? base.skyBottom,
           fogColor: scenePreset.fogColor ?? base.fogColor,
-          fogDensity: scenePreset.fogDensity ?? base.fogDensity,
           groundStyle: scenePreset.groundStyle ?? base.groundStyle,
           groundColor: scenePreset.groundColor ?? base.groundColor,
           groundEdgeColor: scenePreset.groundEdgeColor ?? base.groundEdgeColor,
@@ -266,112 +252,134 @@ export function resolveAtmosphere(
       : {}),
   };
 
-  // When slicing layer-by-layer, soften shadows and lift readability so builders see every block clearly
   if (sliceMode !== 'full' && resolved.presetId !== 'clean') {
-    resolved.shadowIntensity = Math.min(resolved.shadowIntensity, 0.3);
-    resolved.hemiIntensity = Math.max(resolved.hemiIntensity, 1.05);
-    resolved.bloomStrength = Math.min(resolved.bloomStrength, 0.18);
-    resolved.gridOpacity = Math.max(resolved.gridOpacity, 0.55);
+    resolved.shadowIntensity = Math.min(resolved.shadowIntensity, 0.28);
+    resolved.hemiIntensity = Math.max(resolved.hemiIntensity, 1.12);
+    resolved.glowHaloOpacity = Math.min(resolved.glowHaloOpacity, 0.15);
+    resolved.gridOpacity = Math.max(resolved.gridOpacity, 0.52);
   }
 
   return resolved;
 }
 
+/**
+ * Linear horizon-only fog bounds: starts FAR behind the build so voxels stay 100% crisp
+ * with zero haze/cloudiness, while only dissolving the far edge of the ground disc into sky.
+ */
+export function computeHorizonFog(
+  dimensions: Dimensions,
+  cameraDistance: number,
+): { near: number; far: number } {
+  const maxDim = Math.max(dimensions.x, dimensions.y, dimensions.z, 12);
+  const near = Math.max(maxDim * 2.8, cameraDistance * 1.65);
+  const far = Math.max(near + 120, near * 2.25);
+  return { near: Math.round(near), far: Math.round(far) };
+}
+
 const EMISSIVE_BLOCKS: Record<string, EmissiveBlockSpec> = {
   'minecraft:lantern': {
     color: '#ffb444',
-    intensity: 1.55,
+    intensity: 1.5,
     lightColor: '#ffaa3b',
-    lightPower: 140,
-    lightDistance: 14,
-    haloColor: '#ffc266',
+    lightPower: 145,
+    lightDistance: 15,
+    haloColor: '#ffc86e',
   },
   'minecraft:soul_lantern': {
     color: '#4de8f5',
-    intensity: 1.5,
+    intensity: 1.45,
     lightColor: '#48e0f0',
-    lightPower: 120,
-    lightDistance: 13,
-    haloColor: '#72f3ff',
+    lightPower: 125,
+    lightDistance: 14,
+    haloColor: '#75f4ff',
   },
   'minecraft:torch': {
     color: '#ffae33',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#ffaa33',
-    lightPower: 100,
+    lightPower: 105,
     lightDistance: 12,
-    haloColor: '#ffc466',
+    haloColor: '#ffc86e',
   },
   'minecraft:soul_torch': {
     color: '#4be6f5',
-    intensity: 1.4,
+    intensity: 1.35,
     lightColor: '#48e0f0',
     lightPower: 95,
     lightDistance: 11,
+    haloColor: '#75f4ff',
   },
   'minecraft:campfire': {
     color: '#ff7a1f',
-    intensity: 1.5,
+    intensity: 1.45,
     lightColor: '#ff8833',
-    lightPower: 160,
-    lightDistance: 15,
-    haloColor: '#ff9d4d',
+    lightPower: 165,
+    lightDistance: 16,
+    haloColor: '#ffa654',
   },
   'minecraft:soul_campfire': {
     color: '#3fe0f0',
-    intensity: 1.5,
+    intensity: 1.45,
     lightColor: '#3fe0f0',
-    lightPower: 150,
+    lightPower: 155,
     lightDistance: 15,
+    haloColor: '#75f4ff',
   },
   'minecraft:glowstone': {
     color: '#ffcf6e',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#ffcf6e',
     lightPower: 170,
     lightDistance: 16,
+    haloColor: '#ffe099',
   },
   'minecraft:shroomlight': {
     color: '#ffb052',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#ffad4d',
     lightPower: 170,
     lightDistance: 16,
+    haloColor: '#ffc980',
   },
   'minecraft:sea_lantern': {
     color: '#a8f2ea',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#98ebe2',
     lightPower: 165,
     lightDistance: 16,
+    haloColor: '#bdf7f1',
   },
   'minecraft:ochre_froglight': {
     color: '#ffe599',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#ffe085',
     lightPower: 165,
     lightDistance: 16,
+    haloColor: '#fff0bd',
   },
   'minecraft:pearlescent_froglight': {
     color: '#f2b8f5',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#e89bf0',
     lightPower: 165,
     lightDistance: 16,
+    haloColor: '#f7c7fa',
   },
   'minecraft:verdant_froglight': {
     color: '#a8f5b8',
-    intensity: 1.45,
+    intensity: 1.4,
     lightColor: '#96ebaa',
     lightPower: 165,
     lightDistance: 16,
+    haloColor: '#c2fad0',
   },
   'minecraft:end_rod': {
     color: '#fff4e0',
-    intensity: 1.35,
+    intensity: 1.3,
     lightColor: '#fff2d6',
     lightPower: 95,
     lightDistance: 11,
+    haloColor: '#fff6e5',
   },
   'minecraft:crying_obsidian': {
     color: '#a838f0',
@@ -380,56 +388,60 @@ const EMISSIVE_BLOCKS: Record<string, EmissiveBlockSpec> = {
   },
   'minecraft:magenta_glazed_terracotta': {
     color: '#e84ee0',
-    intensity: 1.15,
+    intensity: 1.2,
     moodOnly: true,
     lightColor: '#e040fb',
-    lightPower: 155,
-    lightDistance: 14,
+    lightPower: 165,
+    lightDistance: 15,
+    haloColor: '#e879f9',
   },
   'minecraft:pink_stained_glass': {
     color: '#f472c8',
-    intensity: 1.05,
+    intensity: 1.1,
     moodOnly: true,
     lightColor: '#e879f9',
-    lightPower: 115,
-    lightDistance: 12,
+    lightPower: 120,
+    lightDistance: 13,
+    haloColor: '#f0abfc',
   },
   'minecraft:pink_stained_glass_pane': {
     color: '#f472c8',
-    intensity: 1.05,
+    intensity: 1.1,
     moodOnly: true,
   },
   'minecraft:magenta_stained_glass': {
     color: '#d946ef',
-    intensity: 1.0,
+    intensity: 1.05,
     moodOnly: true,
     lightColor: '#d946ef',
-    lightPower: 125,
-    lightDistance: 13,
+    lightPower: 130,
+    lightDistance: 14,
+    haloColor: '#e879f9',
   },
   'minecraft:magenta_stained_glass_pane': {
     color: '#d946ef',
-    intensity: 1.1,
+    intensity: 1.15,
     moodOnly: true,
+    haloColor: '#e879f9',
   },
   'minecraft:purple_stained_glass': {
     color: '#9c42f5',
-    intensity: 0.85,
+    intensity: 0.9,
     moodOnly: true,
   },
   'minecraft:purple_stained_glass_pane': {
     color: '#a84cf7',
-    intensity: 0.95,
+    intensity: 1.0,
     moodOnly: true,
   },
   'minecraft:magenta_wool': {
     color: '#cf42cc',
-    intensity: 0.52,
+    intensity: 0.55,
     moodOnly: true,
   },
   'minecraft:purple_wool': {
     color: '#7c2ec4',
-    intensity: 0.34,
+    intensity: 0.36,
     moodOnly: true,
   },
 };
@@ -445,7 +457,6 @@ export function computeEffectiveEmissiveIntensity(
   const spec = EMISSIVE_BLOCKS[blockId];
   if (!spec || emissiveBoost <= 0.01) return 0;
   if (spec.moodOnly) {
-    // Only glow noticeably in rich atmospheric presets (gothic/night/golden), keep neutral in daylight/clean
     if (emissiveBoost < 0.95) return 0;
     return Number((spec.intensity * ((emissiveBoost - 0.5) / 0.75)).toFixed(3));
   }
@@ -470,6 +481,7 @@ export function extractAccentLights(
     sumZ: number;
     count: number;
     color: string;
+    haloColor: string;
     power: number;
     distance: number;
     priority: number;
@@ -489,7 +501,6 @@ export function extractAccentLights(
     if (!spec || !spec.lightColor || !spec.lightPower) continue;
     if (spec.moodOnly && emissiveBoost < 0.95) continue;
 
-    // Nudge light slightly toward adjacent open air so it illuminates facade walls instead of inside masonry
     let nx = 0;
     let ny = 0;
     let nz = 0;
@@ -521,6 +532,7 @@ export function extractAccentLights(
         sumZ: wz,
         count: 1,
         color: spec.lightColor,
+        haloColor: spec.haloColor ?? spec.lightColor,
         power: spec.lightPower,
         distance: spec.lightDistance ?? 14,
         priority: weight,
@@ -536,6 +548,8 @@ export function extractAccentLights(
       y: Number((b.sumY / b.count).toFixed(2)),
       z: Number((b.sumZ / b.count).toFixed(2)),
       color: b.color,
+      haloColor: b.haloColor,
+      haloScale: Number((3.4 + Math.min(4.2, Math.log2(b.count + 1) * 1.6)).toFixed(2)),
       power: Math.round(b.power * Math.min(1.6, 0.85 + Math.log2(b.count + 1) * 0.35) * emissiveBoost),
       distance: b.distance + Math.min(6, b.count),
     }));
@@ -571,36 +585,42 @@ export function computeCameraPose(
         Math.cos(yaw) * Math.cos(pitch) * baseDist,
       ],
       target: [0, targetY, 0],
+      distance: baseDist,
       maxDistance,
     };
   }
 
   if (preset === 'front') {
+    const d = baseDist * 1.02;
     return {
-      position: [0, targetY + baseDist * 0.14, baseDist * 1.02],
+      position: [0, targetY + d * 0.14, d],
       target: [0, targetY, 0],
+      distance: d,
       maxDistance,
     };
   }
 
   if (preset === 'top') {
+    const d = baseDist * 1.28;
     return {
-      position: [0, targetY + baseDist * 1.28, 0.01],
+      position: [0, targetY + d, 0.01],
       target: [0, targetY, 0],
+      distance: d,
       maxDistance,
     };
   }
 
-  // iso / reset without custom photo yaw
+  const d = baseDist * 1.05;
   const yaw = (38 * Math.PI) / 180;
   const pitch = (28 * Math.PI) / 180;
   return {
     position: [
-      Math.sin(yaw) * Math.cos(pitch) * baseDist * 1.05,
-      targetY + Math.sin(pitch) * baseDist * 1.05,
-      Math.cos(yaw) * Math.cos(pitch) * baseDist * 1.05,
+      Math.sin(yaw) * Math.cos(pitch) * d,
+      targetY + Math.sin(pitch) * d,
+      Math.cos(yaw) * Math.cos(pitch) * d,
     ],
     target: [0, targetY, 0],
+    distance: d,
     maxDistance,
   };
 }

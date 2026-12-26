@@ -55,6 +55,7 @@ export function MaterialsSheet({
   const voxels = useBuildStore((s) => s.voxels);
   const voxelsVersion = useBuildStore((s) => s.voxelsVersion);
   const currentY = useBuildStore((s) => s.currentY);
+  const sliceMode = useBuildStore((s) => s.sliceMode);
   const highlightedBlockId = useBuildStore((s) => s.highlightedBlockId);
   const collected = useBuildStore((s) => s.progress.collectedMaterials);
   const editMode = useBuildStore((s) => s.editMode);
@@ -92,7 +93,7 @@ export function MaterialsSheet({
       ? 'h-[82dvh]'
       : snap === 'half'
         ? 'h-[48dvh]'
-        : 'h-[calc(76px+env(safe-area-inset-bottom,0px))]';
+        : 'h-[calc(58px+env(safe-area-inset-bottom,0px))]';
 
   const updateSnap = (next: SheetSnap | ((prev: SheetSnap) => SheetSnap)) => {
     setSnap((prev) => {
@@ -146,23 +147,17 @@ export function MaterialsSheet({
         onPointerUp={onHandlePointerUp}
         onPointerCancel={onHandlePointerCancel}
         style={{ touchAction: 'none' }}
-        className="flex shrink-0 cursor-grab flex-col px-4 pb-2 pt-2 active:cursor-grabbing"
+        className="flex shrink-0 cursor-grab flex-col px-4 pb-1.5 pt-1.5 active:cursor-grabbing"
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-600/80" />
+        <div className="mx-auto mb-1.5 h-1 w-9 rounded-full bg-slate-600/80" />
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white">
-                Camada {currentY + 1}/{blueprint.dimensions.y}
-              </span>
-              <span className="text-xs text-slate-400">
-                · {layerVoxels.length} blocos
-              </span>
-            </div>
             {activeHighlightDef ? (
-              <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-sky-300">
-                <Sparkles className="h-3 w-3 shrink-0" />
-                <span className="truncate">Destaque: {activeHighlightDef.namePt}</span>
+              <div className="flex items-center gap-1.5 text-xs text-sky-300">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate font-semibold">
+                  Destaque: {activeHighlightDef.namePt}
+                </span>
                 <button
                   type="button"
                   aria-label="Limpar destaque"
@@ -178,11 +173,16 @@ export function MaterialsSheet({
                 </button>
               </div>
             ) : (
-              <p className="text-[11px] text-slate-400">
-                {snap === 'collapsed'
-                  ? 'Toque ou arraste para ver materiais'
-                  : 'Toque num item para destacar na camada'}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-white">
+                  {sliceMode === 'full'
+                    ? 'Materiais'
+                    : `Camada ${currentY + 1}/${blueprint.dimensions.y}`}
+                </span>
+                <span className="text-xs text-slate-400">
+                  · {sliceMode === 'full' ? voxels.size : layerVoxels.length} blocos
+                </span>
+              </div>
             )}
           </div>
 
@@ -195,7 +195,7 @@ export function MaterialsSheet({
               e.stopPropagation();
               updateSnap((prev) => (prev === 'collapsed' ? 'half' : 'collapsed'));
             }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1F2736] text-slate-300"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/8 text-slate-300"
           >
             {snap === 'collapsed' ? (
               <ChevronUp className="h-4 w-4" />

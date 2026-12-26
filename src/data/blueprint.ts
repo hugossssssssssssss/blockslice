@@ -2,6 +2,7 @@ import { getBlockDef, isKnownBlock } from './catalog';
 import type {
   Axis,
   Blueprint,
+  BuildScenePreset,
   Facing,
   MaterialEntry,
   ResolvedVoxel,
@@ -156,6 +157,11 @@ export function validateBlueprint(
     ? obj.referenceImages.filter((item): item is string => typeof item === 'string')
     : [];
 
+  const scene =
+    obj.scene && typeof obj.scene === 'object' && !Array.isArray(obj.scene)
+      ? ({ ...(obj.scene as Record<string, unknown>) } as BuildScenePreset)
+      : undefined;
+
   return {
     ok: true,
     warnings,
@@ -173,6 +179,7 @@ export function validateBlueprint(
       reconstructionNotes:
         typeof obj.reconstructionNotes === 'string' ? obj.reconstructionNotes : undefined,
       summary: typeof obj.summary === 'string' ? obj.summary : undefined,
+      ...(scene ? { scene } : {}),
       palette: obj.palette as string[],
       voxels: obj.voxels as VoxelTuple[],
     },

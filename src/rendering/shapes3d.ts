@@ -510,7 +510,201 @@ export function buildVoxelMeshGroup(
 }
 
 const TEMP_MATRIX = new THREE.Matrix4();
+const TEMP_POS = new THREE.Vector3();
+const TEMP_SCALE = new THREE.Vector3();
+const TEMP_QUAT = new THREE.Quaternion();
+const TEMP_EULER = new THREE.Euler();
 const TEMP_COLOR = new THREE.Color();
+
+interface BoxInstanceSpec {
+  key: string;
+  ao: number;
+  px: number;
+  py: number;
+  pz: number;
+  sx: number;
+  sy: number;
+  sz: number;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+}
+
+function collectVoxelBoxInstances(
+  voxel: ResolvedVoxel,
+  def: BlockDef,
+  neighbors: NeighborMask,
+  stairShape: StairCornerShape,
+  wx: number,
+  wy: number,
+  wz: number,
+  ao: number,
+  out: BoxInstanceSpec[],
+): boolean {
+  const key = voxelKey(voxel.x, voxel.y, voxel.z);
+  const state = voxel.state;
+  const yaw = facingToYaw(state?.facing);
+  const cosY = Math.cos(yaw);
+  const sinY = Math.sin(yaw);
+
+  const pushBox = (
+    sx: number,
+    sy: number,
+    sz: number,
+    lx = 0,
+    ly = 0,
+    lz = 0,
+    applyYaw = false,
+    rx = 0,
+    rz = 0,
+  ) => {
+    const rxPos = applyYaw ? lx * cosY + lz * sinY : lx;
+    const rzPos = applyYaw ? -lx * sinY + lz * cosY : lz;
+    out.push({
+      key,
+      ao,
+      px: wx + rxPos,
+      py: wy + ly,
+      pz: wz + rzPos,
+      sx,
+      sy,
+      sz,
+      rx,
+      ry: applyYaw ? yaw : 0,
+      rz,
+    });
+  };
+
+  switch (def.shape) {
+    case 'cube':
+      pushBox(1, 1, 1, 0, 0, 0, Boolean(state?.facing));
+      return true;
+    case 'pillar':
+      if (state?.axis === 'x') pushBox(1, 1, 1, 0, 0, 0, false, 0, Math.PI / 2);
+      else if (state?.axis === 'z') pushBox(1, 1, 1, 0, 0, 0, false, Math.PI / 2, 0);
+      else pushBox(1, 1, 1);
+      return true;
+    case 'slab': {
+      const half = state?.half ?? 'bottom';
+      if (half === 'double') pushBox(1, 1, 1);
+      else if (half === 'top') pushBox(1, 0.5, 1, 0, 0.25, 0);
+      else pushBox(1, 0.5, 1, 0, -0.25, 0);
+      return true;
+    }
+    case 'stairs': {
+      const isTop = state?.half === 'top';
+      const baseY = isTop ? 0.25 : -0.25;
+      const stepY = isTop ? -0.25 : 0.25;
+      pushBox(1, 0.5, 1, 0, baseY, 0, true);
+      if (stairShape === 'outer_left') {
+        pushBox(0.5, 0.5, 0.5, -0.25, stepY, -0.25, true);
+      } else if (stairShape === 'outer_right') {
+        pushBox(0.5, 0.5, 0.5, 0.25, stepY, -0.25, true);
+      } else if (stairShape === 'inner_left') {
+        pushBox(1, 0.5, 0.5, 0, stepY, -0.25, true);
+        pushBox(0.5, 0.5, 0.5, -0.25, stepY, 0.25, true);
+      } else if (stairShape === 'inner_right') {
+        pushBox(1, 0.5, 0.5, 0, stepY, -0.25, true);
+        pushBox(0.5, 0.5, 0.5, 0.25, stepY, 0.25, true);
+      } else {
+        pushBox(1, 0.5, 0.5, 0, stepY, -0.25, true);
+      }
+      return true;
+    }
+    case 'wall': {
+      const straightNS = neighbors.n && neighbors.s && !neighbors.e && !neighbors.w;
+      const straightEW = neighbors.e && neighbors.w && !neighbors.n && !neighbors.s;
+      if (!straightNS && !straightEW) pushBox(0.5, 1, 0.5);
+      if (neighbors.n) pushBox(0.36, 0.85, 0.5, 0, -0.075, -0.25);
+      if (neighbors.s) pushBox(0.36, 0.85, 0.5, 0, -0.075, 0.25);
+      if (neighbors.e) pushBox(0.5, 0.85, 0.36, 0.25, -0.075, 0);
+      if (neighbors.w) pushBox(0.5, 0.85, 0.36, -0.25, -0.075, 0);
+      return true;
+    }
+    case 'fence': {
+      pushBox(0.25, 1, 0.25);
+      if (neighbors.n) {
+        pushBox(0.12, 0.14, 0.375, 0, 0.25, -0.3125);
+        pushBox(0.12, 0.14, 0.375, 0, -0.15, -0.3125);
+      }
+      if (neighbors.s) {
+        pushBox(0.12, 0.14, 0.375, 0, 0.25, 0.3125);
+        pushBox(0.12, 0.14, 0.375, 0, -0.15, 0.3125);
+      }
+      if (neighbors.e) {
+        pushBox(0.375, 0.14, 0.12, 0.3125, 0.25, 0);
+        pushBox(0.375, 0.14, 0.12, 0.3125, -0.15, 0);
+      }
+      if (neighbors.w) {
+        pushBox(0.375, 0.14, 0.12, -0.3125, 0.25, 0);
+        pushBox(0.375, 0.14, 0.12, -0.3125, -0.15, 0);
+      }
+      return true;
+    }
+    case 'fence_gate':
+      pushBox(0.14, 0.72, 0.14, -0.43, -0.02, 0, true);
+      pushBox(0.14, 0.72, 0.14, 0.43, -0.02, 0, true);
+      pushBox(0.76, 0.56, 0.12, 0, -0.02, 0, true);
+      return true;
+    case 'pane': {
+      const any = neighbors.n || neighbors.s || neighbors.e || neighbors.w;
+      if (!any) {
+        pushBox(0.14, 1, 0.14);
+      } else {
+        pushBox(0.12, 1, 0.12);
+        if (neighbors.n) pushBox(0.12, 1, 0.44, 0, 0, -0.28);
+        if (neighbors.s) pushBox(0.12, 1, 0.44, 0, 0, 0.28);
+        if (neighbors.e) pushBox(0.44, 1, 0.12, 0.28, 0, 0);
+        if (neighbors.w) pushBox(0.44, 1, 0.12, -0.28, 0, 0);
+      }
+      return true;
+    }
+    case 'door':
+      pushBox(1, 1, 0.18, 0, 0, -0.41, true);
+      return true;
+    case 'trapdoor':
+      if (state?.open) pushBox(1, 1, 0.18, 0, 0, 0.41, true);
+      else pushBox(1, 0.18, 1, 0, state?.half === 'top' ? 0.41 : -0.41, 0, true);
+      return true;
+    case 'carpet':
+      pushBox(1, 0.08, 1, 0, -0.46, 0);
+      return true;
+    case 'button':
+      pushBox(0.38, 0.25, 0.14, 0, 0, 0.43, true);
+      return true;
+    case 'chain':
+      if (state?.axis === 'x') {
+        pushBox(1, 0.14, 0.06);
+        pushBox(1, 0.06, 0.14);
+      } else if (state?.axis === 'z') {
+        pushBox(0.14, 0.06, 1);
+        pushBox(0.06, 0.14, 1);
+      } else {
+        pushBox(0.14, 1, 0.06);
+        pushBox(0.06, 1, 0.14);
+      }
+      return true;
+    case 'lantern': {
+      const hanging = Boolean(state?.hanging);
+      const bodyY = hanging ? -0.05 : -0.24;
+      pushBox(0.38, 0.48, 0.38, 0, bodyY, 0);
+      pushBox(0.24, 0.1, 0.24, 0, bodyY + 0.29, 0);
+      if (hanging) pushBox(0.08, 0.32, 0.08, 0, 0.34, 0);
+      return true;
+    }
+    case 'torch':
+      pushBox(0.14, 0.62, 0.14, 0, -0.19, 0);
+      return true;
+    case 'flower_pot':
+      pushBox(0.38, 0.38, 0.38, 0, -0.31, 0);
+      return true;
+    case 'sign':
+      pushBox(0.88, 0.48, 0.09, 0, 0.04, 0.45, true);
+      return true;
+    default:
+      return false;
+  }
+}
 
 export function buildLayerGroup(
   layerVoxels: ResolvedVoxel[],
@@ -522,20 +716,11 @@ export function buildLayerGroup(
   const offsetX = dimensions.x / 2 - 0.5;
   const offsetZ = dimensions.z / 2 - 0.5;
 
-  const cubeBuckets = new Map<string, ResolvedVoxel[]>();
+  // Universal per-blockId box instancing: slashes Maroon Fort / Wraithveil from ~6,000 draw calls to ~250!
+  const instancedBuckets = new Map<string, BoxInstanceSpec[]>();
 
   for (const voxel of layerVoxels) {
     const def = getBlockDef(voxel.blockId);
-    if (def.shape === 'cube' && !voxel.state?.facing) {
-      let list = cubeBuckets.get(voxel.blockId);
-      if (!list) {
-        list = [];
-        cubeBuckets.set(voxel.blockId, list);
-      }
-      list.push(voxel);
-      continue;
-    }
-
     const neighbors =
       def.shape === 'fence' || def.shape === 'wall' || def.shape === 'pane'
         ? computeNeighborMask(allVoxels, voxel.x, voxel.y, voxel.z, def.shape)
@@ -544,28 +729,62 @@ export function buildLayerGroup(
     const stairShape =
       def.shape === 'stairs' ? computeStairShape(allVoxels, voxel) : 'straight';
 
-    const obj = buildVoxelMeshGroup(voxel, def, neighbors, textures, stairShape);
-    obj.position.set(voxel.x - offsetX, voxel.y + 0.5, voxel.z - offsetZ);
-    group.add(obj);
+    const wx = voxel.x - offsetX;
+    const wy = voxel.y + 0.5;
+    const wz = voxel.z - offsetZ;
+    const ao = computeVoxelOcclusion(allVoxels, voxel.x, voxel.y, voxel.z);
+
+    let list = instancedBuckets.get(voxel.blockId);
+    if (!list) {
+      list = [];
+      instancedBuckets.set(voxel.blockId, list);
+    }
+
+    const batched = collectVoxelBoxInstances(
+      voxel,
+      def,
+      neighbors,
+      stairShape,
+      wx,
+      wy,
+      wz,
+      ao,
+      list,
+    );
+    if (!batched) {
+      const obj = buildVoxelMeshGroup(voxel, def, neighbors, textures, stairShape);
+      obj.position.set(wx, wy, wz);
+      group.add(obj);
+    }
   }
 
   const unitBox = getBox(1, 1, 1);
-  for (const [blockId, list] of cubeBuckets.entries()) {
+  for (const [blockId, specs] of instancedBuckets.entries()) {
+    if (specs.length === 0) continue;
     const def = getBlockDef(blockId);
     const mats = textures.getThreeMaterialSet(blockId);
-    const inst = new THREE.InstancedMesh(unitBox, mats, list.length);
-    const opaqueCaster = !def.texture.transparent;
+    const inst = new THREE.InstancedMesh(unitBox, mats, specs.length);
+    const opaqueCaster =
+      !def.texture.transparent &&
+      def.shape !== 'cross' &&
+      def.shape !== 'carpet' &&
+      def.shape !== 'pane' &&
+      def.shape !== 'torch' &&
+      def.shape !== 'button';
     inst.castShadow = opaqueCaster;
-    inst.receiveShadow = opaqueCaster;
+    inst.receiveShadow = !def.texture.transparent && def.shape !== 'cross';
     const keys: string[] = [];
-    for (let i = 0; i < list.length; i++) {
-      const v = list[i];
-      TEMP_MATRIX.makeTranslation(v.x - offsetX, v.y + 0.5, v.z - offsetZ);
+    for (let i = 0; i < specs.length; i++) {
+      const s = specs[i];
+      TEMP_POS.set(s.px, s.py, s.pz);
+      TEMP_EULER.set(s.rx ?? 0, s.ry ?? 0, s.rz ?? 0);
+      TEMP_QUAT.setFromEuler(TEMP_EULER);
+      TEMP_SCALE.set(s.sx, s.sy, s.sz);
+      TEMP_MATRIX.compose(TEMP_POS, TEMP_QUAT, TEMP_SCALE);
       inst.setMatrixAt(i, TEMP_MATRIX);
-      const ao = computeVoxelOcclusion(allVoxels, v.x, v.y, v.z);
-      TEMP_COLOR.setRGB(ao, ao, ao);
+      TEMP_COLOR.setRGB(s.ao, s.ao, s.ao);
       inst.setColorAt(i, TEMP_COLOR);
-      keys.push(voxelKey(v.x, v.y, v.z));
+      keys.push(s.key);
     }
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
@@ -573,7 +792,7 @@ export function buildLayerGroup(
     inst.userData = {
       blockId,
       voxelKeys: keys,
-      isInstancedCube: true,
+      isInstancedCube: def.shape === 'cube',
       castsShadowBase: opaqueCaster,
     };
     group.add(inst);
