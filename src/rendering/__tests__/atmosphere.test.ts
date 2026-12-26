@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   computeCameraPose,
@@ -6,8 +8,8 @@ import {
   extractAccentLights,
   resolveAtmosphere,
 } from '../atmosphere';
-import { voxelKey } from '../../data/blueprint';
-import type { ResolvedVoxel } from '../../types/blueprint';
+import { validateBlueprint, voxelKey } from '../../data/blueprint';
+import type { AtmospherePresetId, ResolvedVoxel } from '../../types/blueprint';
 
 describe('atmosphere & photo-matched scene engine', () => {
   it('resolves distinct gothic vs daylight presets and softens shadows while slicing layers', () => {
@@ -86,5 +88,35 @@ describe('atmosphere & photo-matched scene engine', () => {
     expect(pose.position[2]).toBeGreaterThan(0);
     expect(pose.position[1]).toBeGreaterThan(pose.target[1]);
     expect(pose.maxDistance).toBeGreaterThan(150);
+  });
+
+  it('safely falls back to daylight when a blueprint contains an unknown scene atmosphere key', () => {
+    const resolved = resolveAtmosphere(
+      'photo',
+      { atmosphere: 'day' as AtmospherePresetId, skyTop: '#4e8fe0' },
+      'full',
+    );
+    expect(resolved.presetId).toBe('daylight');
+    expect(resolved.skyTop).toBe('#4e8fe0');
+    expect(resolved.sunDirection).toHaveLength(3);
+  });
+
+  it('validates and resolves scene + camera cleanly for every published build in public/builds', () => {
+    const buildsDir = path.resolve(process.cwd(), 'public', 'builds');
+    const files = fs
+      .readdirSync(buildsDir)
+      .filter((f) => f.endsWith('.json') && f !== 'index.json');
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      const raw = JSON.parse(fs.readFileSync(path.join(buildsDir, file), 'utf8'));
+      const res = validateBlueprint(raw);
+      expect(res.ok, `${file} failed validation`).toBe(true);
+      if (!res.ok) continue;
+      const atmo = resolveAtmosphere('photo', res.blueprint.scene, 'full');
+      expect(atmo.skyTop).toMatch(/^#[0-9a-f]{6}$/i);
+      const pose = computeCameraPose('photo', res.blueprint.dimensions, res.blueprint.scene, 36);
+      expect(pose.distance).toBeGreaterThan(0);
+    }
   });
 });

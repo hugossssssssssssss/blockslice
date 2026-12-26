@@ -12,6 +12,8 @@ const VALID_FACING = new Set(['n', 's', 'e', 'w']);
 const VALID_HALF = new Set(['bottom', 'top', 'double']);
 const VALID_AXIS = new Set(['x', 'y', 'z']);
 const VALID_PART = new Set(['lower', 'upper', 'head', 'foot']);
+const VALID_ATMOSPHERE = new Set(['gothic', 'daylight', 'golden', 'night', 'studio', 'clean']);
+const VALID_GROUND_STYLE = new Set(['grass', 'stone', 'snow', 'gothic_mist', 'studio', 'none']);
 
 function loadCatalogMap() {
   const raw = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
@@ -151,6 +153,23 @@ export async function publishBuild({
     dz < 1
   ) {
     errors.push('dimensions { x, y, z } must be positive integers');
+  }
+
+  if (raw.scene !== undefined) {
+    if (typeof raw.scene !== 'object' || raw.scene === null || Array.isArray(raw.scene)) {
+      errors.push('scene must be an object');
+    } else {
+      if (raw.scene.atmosphere !== undefined && !VALID_ATMOSPHERE.has(raw.scene.atmosphere)) {
+        errors.push(
+          `scene.atmosphere "${raw.scene.atmosphere}" must be one of: ${Array.from(VALID_ATMOSPHERE).join(', ')}`,
+        );
+      }
+      if (raw.scene.groundStyle !== undefined && !VALID_GROUND_STYLE.has(raw.scene.groundStyle)) {
+        errors.push(
+          `scene.groundStyle "${raw.scene.groundStyle}" must be one of: ${Array.from(VALID_GROUND_STYLE).join(', ')}`,
+        );
+      }
+    }
   }
 
   if (!Array.isArray(raw.palette) || raw.palette.length === 0) {

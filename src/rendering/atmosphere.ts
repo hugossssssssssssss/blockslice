@@ -225,8 +225,11 @@ export function resolveAtmosphere(
   scenePreset: BuildScenePreset | undefined,
   sliceMode: SliceMode,
 ): ResolvedAtmosphere {
+  const requestedId = mode === 'photo' ? scenePreset?.atmosphere : mode;
   const effectiveId: AtmospherePresetId =
-    mode === 'photo' ? scenePreset?.atmosphere ?? 'daylight' : mode;
+    requestedId && Object.prototype.hasOwnProperty.call(BASE_PRESETS, requestedId)
+      ? requestedId
+      : 'daylight';
   const base = BASE_PRESETS[effectiveId];
 
   const applyBuildOverrides = mode === 'photo' && scenePreset && effectiveId !== 'clean';
