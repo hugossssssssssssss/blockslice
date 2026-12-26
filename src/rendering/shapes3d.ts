@@ -5,6 +5,7 @@ import type { TextureLibrary } from './textures';
 import type {
   BlockDef,
   BlockShape,
+  Dimensions,
   Facing,
   ResolvedVoxel,
 } from '../types/blueprint';
@@ -318,6 +319,66 @@ export function buildVoxelMeshGroup(
       }
       break;
     }
+  }
+
+  return group;
+}
+
+const TEMP_MATRIX = new THREE.Matrix4();
+
+export function buildLayerGroup(
+  layerVoxels: ResolvedVoxel[],
+  allVoxels: Map<string, ResolvedVoxel>,
+  dimensions: Dimensions,
+  textures: TextureLibrary,
+): THREE.Group {
+  const group = new THREE.Group();
+  const offsetX = dimensions.x / 2 - 0.5;
+  const offsetZ = dimensions.z / 2 - 0.5;
+
+  const cubeBuckets = new Map<string, ResolvedVoxel[]>();
+
+  for (const voxel of layerVoxels) {
+    const def = getBlockDef(voxel.blockId);
+    if (def.shape === 'cube' && !voxel.state?.facing) {
+      let list = cubeBuckets.get(voxel.blockId);
+      if (!list) {
+        list = [];
+        cubeBuckets.set(voxel.blockId, list);
+      }
+      list.push(voxel);
+      continue;
+    }
+
+    const neighbors =
+      def.shape === 'fence' || def.shape === 'wall' || def.shape === 'pane'
+        ? computeNeighborMask(allVoxels, voxel.x, voxel.y, voxel.z, def.shape)
+        : { n: false, s: false, e: false, w: false };
+
+    const obj = buildVoxelMeshGroup(voxel, def, neighbors, textures);
+    obj.position.set(voxel.x - offsetX, voxel.y + 0.5, voxel.z - offsetZ);
+    group.add(obj);
+  }
+
+  const unitBox = getBox(1, 1, 1);
+  for (const [blockId, list] of cubeBuckets.entries()) {
+    const mats = textures.getThreeMaterialSet(blockId);
+    const inst = new THREE.InstancedMesh(unitBox, mats, list.length);
+    const keys: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i];
+      TEMP_MATRIX.makeTranslation(v.x - offsetX, v.y + 0.5, v.z - offsetZ);
+      inst.setMatrixAt(i, TEMP_MATRIX);
+      keys.push(voxelKey(v.x, v.y, v.z));
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    inst.computeBoundingSphere();
+    inst.userData = {
+      blockId,
+      voxelKeys: keys,
+      isInstancedCube: true,
+    };
+    group.add(inst);
   }
 
   return group;

@@ -58,6 +58,8 @@ export type TexturePattern =
   | 'furnace'
   | 'bookshelf'
   | 'bed'
+  | 'mushroom_red'
+  | 'wart'
   | 'unknown';
 
 export interface BlockTextureSpec {

@@ -4,6 +4,7 @@ import { getBlockDef } from '../../data/catalog';
 import { voxelKey } from '../../data/blueprint';
 import { TextureLibrary } from '../textures';
 import {
+  buildLayerGroup,
   buildVoxelMeshGroup,
   computeNeighborMask,
   getLayerVisibilityMode,
@@ -105,5 +106,31 @@ describe('shapes3d geometry and layer visibility', () => {
     expect(resolveLayersToRebuild([2], 0, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(resolveLayersToRebuild([2], 10, 10)).toEqual([2]);
     expect(resolveLayersToRebuild('all', 10, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it('batches same-blockId cube voxels into a single InstancedMesh per layer with exact voxelKey mapping', () => {
+    const textures = new TextureLibrary();
+    const voxels = new Map<string, ResolvedVoxel>();
+    const list: ResolvedVoxel[] = [
+      { x: 0, y: 2, z: 0, blockId: 'minecraft:calcite' },
+      { x: 1, y: 2, z: 0, blockId: 'minecraft:calcite' },
+      { x: 2, y: 2, z: 0, blockId: 'minecraft:calcite' },
+      { x: 3, y: 2, z: 0, blockId: 'minecraft:stone_brick_stairs', state: { facing: 'n', half: 'bottom' } },
+    ];
+    for (const v of list) voxels.set(voxelKey(v.x, v.y, v.z), v);
+
+    const group = buildLayerGroup(list, voxels, { x: 10, y: 10, z: 10 }, textures);
+    const instanced: THREE.InstancedMesh[] = [];
+    group.traverse((child) => {
+      if ((child as THREE.InstancedMesh).isInstancedMesh) {
+        instanced.push(child as THREE.InstancedMesh);
+      }
+    });
+    expect(instanced.length).toBe(1);
+    expect(instanced[0].count).toBe(3);
+    expect(instanced[0].userData.blockId).toBe('minecraft:calcite');
+    expect(instanced[0].userData.voxelKeys).toEqual(['0,2,0', '1,2,0', '2,2,0']);
+
+    textures.dispose();
   });
 });

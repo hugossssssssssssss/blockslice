@@ -52,4 +52,23 @@ describe('procedural 16x16 texture engine', () => {
     expect(unknown.length).toBe(16 * 16 * 4);
     expect(unknown[3]).toBe(255);
   });
+
+  it('renders red_mushroom_block as vivid red with white spots and exposes polished_diorite & smooth_sandstone', () => {
+    const mushDef = getBlockDef('minecraft:red_mushroom_block');
+    expect(mushDef.texture.pattern).toBe('mushroom_red');
+    const px = generateFacePixels(mushDef, 'side');
+    let redPixels = 0;
+    let whiteSpots = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i] > 160 && px[i + 1] < 70 && px[i + 2] < 70) redPixels++;
+      if (px[i] > 215 && px[i + 1] > 215 && px[i + 2] > 210) whiteSpots++;
+    }
+    expect(redPixels).toBeGreaterThan(180);
+    expect(whiteSpots).toBeGreaterThanOrEqual(8);
+    expect(whiteSpots).toBeLessThan(55);
+
+    expect(getBlockDef('minecraft:polished_diorite').isFallback).toBeFalsy();
+    expect(getBlockDef('minecraft:polished_diorite_stairs').shape).toBe('stairs');
+    expect(getBlockDef('minecraft:smooth_sandstone').isFallback).toBeFalsy();
+  });
 });

@@ -364,6 +364,40 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
       break;
     }
 
+    case 'wart': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          const c =
+            r < 0.24
+              ? shadeRgb(accent, (rand() - 0.5) * 14)
+              : r > 0.84
+                ? shadeRgb(color, 18)
+                : shadeRgb(color, (rand() - 0.5) * 18);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'mushroom_red': {
+      fillBase(14);
+      const spots: Array<[number, number, number]> = [
+        [3, 3, 2],
+        [11, 5, 2],
+        [5, 11, 2],
+        [12, 12, 1],
+      ];
+      for (const [sx, sy, sz] of spots) {
+        for (let dy = 0; dy < sz; dy++) {
+          for (let dx = 0; dx < sz; dx++) {
+            setPx(sx + dx, sy + dy, shadeRgb(accent, (rand() - 0.5) * 8));
+          }
+        }
+      }
+      break;
+    }
+
     case 'wool': {
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {

@@ -1,11 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getBlockDef } from '../data/catalog';
 import { getVoxelsForLayer } from '../data/blueprint';
 import { getSharedTextureLibrary, type TextureLibrary } from './textures';
 import {
-  buildVoxelMeshGroup,
-  computeNeighborMask,
+  buildLayerGroup,
   getLayerVisibilityMode,
   resolveLayersToRebuild,
 } from './shapes3d';
@@ -50,7 +48,7 @@ export class Scene3DController {
 
     const w = Math.max(container.clientWidth, 1);
     const h = Math.max(container.clientHeight, 1);
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 300);
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 600);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -88,7 +86,7 @@ export class Scene3DController {
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 120;
+    this.controls.maxDistance = 240;
     this.controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
       TWO: THREE.TOUCH.DOLLY_PAN,
@@ -204,6 +202,14 @@ export class Scene3DController {
     this.setCameraPreset('iso');
   }
 
+  private disposeLayerGroup(group: THREE.Group): void {
+    group.traverse((child) => {
+      if ((child as THREE.InstancedMesh).isInstancedMesh) {
+        (child as THREE.InstancedMesh).dispose();
+      }
+    });
+  }
+
   syncVoxels(voxels: Map<string, ResolvedVoxel>, dirtyLayers: number[] | 'all' = 'all'): void {
     const isFull = dirtyLayers === 'all' || this.layerGroups.size === 0;
     const layersToRebuild = resolveLayersToRebuild(
@@ -214,33 +220,22 @@ export class Scene3DController {
 
     if (isFull) {
       for (const grp of this.layerGroups.values()) {
+        this.disposeLayerGroup(grp);
         this.buildRoot.remove(grp);
       }
       this.layerGroups.clear();
     }
 
-    const offsetX = this.dimensions.x / 2 - 0.5;
-    const offsetZ = this.dimensions.z / 2 - 0.5;
-
     for (const y of layersToRebuild) {
       const old = this.layerGroups.get(y);
-      if (old) this.buildRoot.remove(old);
-
-      const group = new THREE.Group();
-      group.name = `layer-${y}`;
-      const layerVoxels = getVoxelsForLayer(voxels, y);
-
-      for (const voxel of layerVoxels) {
-        const def = getBlockDef(voxel.blockId);
-        const neighbors =
-          def.shape === 'fence' || def.shape === 'wall' || def.shape === 'pane'
-            ? computeNeighborMask(voxels, voxel.x, voxel.y, voxel.z, def.shape)
-            : { n: false, s: false, e: false, w: false };
-
-        const obj = buildVoxelMeshGroup(voxel, def, neighbors, this.textures);
-        obj.position.set(voxel.x - offsetX, voxel.y + 0.5, voxel.z - offsetZ);
-        group.add(obj);
+      if (old) {
+        this.disposeLayerGroup(old);
+        this.buildRoot.remove(old);
       }
+
+      const layerVoxels = getVoxelsForLayer(voxels, y);
+      const group = buildLayerGroup(layerVoxels, voxels, this.dimensions, this.textures);
+      group.name = `layer-${y}`;
 
       this.layerGroups.set(y, group);
       this.buildRoot.add(group);
@@ -292,6 +287,7 @@ export class Scene3DController {
 
   setCameraPreset(preset: 'iso' | 'front' | 'top' | 'reset'): void {
     const maxDim = Math.max(this.dimensions.x, this.dimensions.y, this.dimensions.z, 8);
+    this.controls.maxDistance = Math.max(140, maxDim * 3);
     const dist = maxDim * 1.55;
     const targetY = Math.max(1.5, this.dimensions.y * 0.42);
     this.controls.target.set(0, targetY, 0);
@@ -340,8 +336,21 @@ export class Scene3DController {
       .map(([, grp]) => grp);
 
     const hits = this.raycaster.intersectObjects(visibleGroups, true);
-    const hit = hits.find((h) => typeof h.object.userData?.voxelKey === 'string');
-    const key = hit ? (hit.object.userData.voxelKey as string) : null;
+    let key: string | null = null;
+    for (const h of hits) {
+      if (typeof h.object.userData?.voxelKey === 'string') {
+        key = h.object.userData.voxelKey as string;
+        break;
+      }
+      if (
+        h.instanceId !== undefined &&
+        Array.isArray(h.object.userData?.voxelKeys) &&
+        typeof h.object.userData.voxelKeys[h.instanceId] === 'string'
+      ) {
+        key = h.object.userData.voxelKeys[h.instanceId] as string;
+        break;
+      }
+    }
     this.callbacks.onVoxelTap(key, { x: e.clientX, y: e.clientY });
   };
 
@@ -359,6 +368,11 @@ export class Scene3DController {
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
     this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
     this.controls.dispose();
+
+    for (const grp of this.layerGroups.values()) {
+      this.disposeLayerGroup(grp);
+    }
+    this.layerGroups.clear();
 
     for (const set of this.variantCache.values()) {
       for (const m of set) m.dispose();

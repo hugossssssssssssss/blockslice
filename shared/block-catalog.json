@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "blockCount": 279,
+  "blockCount": 288,
   "blocks": [
     {
       "stackSize": 64,
@@ -1807,8 +1807,8 @@
       "shape": "cube",
       "texture": {
         "pattern": "cobble",
-        "color": "#C7C7C9",
-        "accent": "#8D8D93"
+        "color": "#D5D6DA",
+        "accent": "#9698A0"
       }
     },
     {
@@ -1820,8 +1820,8 @@
       "shape": "stairs",
       "texture": {
         "pattern": "cobble",
-        "color": "#C7C7C9",
-        "accent": "#8D8D93"
+        "color": "#D5D6DA",
+        "accent": "#9698A0"
       }
     },
     {
@@ -1833,8 +1833,8 @@
       "shape": "slab",
       "texture": {
         "pattern": "cobble",
-        "color": "#C7C7C9",
-        "accent": "#8D8D93"
+        "color": "#D5D6DA",
+        "accent": "#9698A0"
       }
     },
     {
@@ -1846,8 +1846,47 @@
       "shape": "wall",
       "texture": {
         "pattern": "cobble",
-        "color": "#C7C7C9",
-        "accent": "#8D8D93"
+        "color": "#D5D6DA",
+        "accent": "#9698A0"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_diorite",
+      "namePt": "Diorito Polido",
+      "nameEn": "Polished Diorite",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#DCDDE0",
+        "accent": "#B5B7BE"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_diorite_stairs",
+      "namePt": "Escadas de Diorito Polido",
+      "nameEn": "Polished Diorite Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#DCDDE0",
+        "accent": "#B5B7BE"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_diorite_slab",
+      "namePt": "Laje de Diorito Polido",
+      "nameEn": "Polished Diorite Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#DCDDE0",
+        "accent": "#B5B7BE"
       }
     },
     {
@@ -1859,8 +1898,8 @@
       "shape": "cube",
       "texture": {
         "pattern": "stone",
-        "color": "#9A6C59",
-        "accent": "#764E3E"
+        "color": "#9E6D5A",
+        "accent": "#784E3F"
       }
     },
     {
@@ -1872,8 +1911,8 @@
       "shape": "stairs",
       "texture": {
         "pattern": "stone",
-        "color": "#9A6C59",
-        "accent": "#764E3E"
+        "color": "#9E6D5A",
+        "accent": "#784E3F"
       }
     },
     {
@@ -1885,8 +1924,8 @@
       "shape": "slab",
       "texture": {
         "pattern": "stone",
-        "color": "#9A6C59",
-        "accent": "#764E3E"
+        "color": "#9E6D5A",
+        "accent": "#784E3F"
       }
     },
     {
@@ -1898,8 +1937,47 @@
       "shape": "wall",
       "texture": {
         "pattern": "stone",
-        "color": "#9A6C59",
-        "accent": "#764E3E"
+        "color": "#9E6D5A",
+        "accent": "#784E3F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_granite",
+      "namePt": "Granito Polido",
+      "nameEn": "Polished Granite",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#A5725E",
+        "accent": "#825443"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_granite_stairs",
+      "namePt": "Escadas de Granito Polido",
+      "nameEn": "Polished Granite Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#A5725E",
+        "accent": "#825443"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_granite_slab",
+      "namePt": "Laje de Granito Polido",
+      "nameEn": "Polished Granite Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#A5725E",
+        "accent": "#825443"
       }
     },
     {
@@ -2056,6 +2134,45 @@
         "pattern": "smooth_stone",
         "color": "#DECFA0",
         "accent": "#C1AF7D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_sandstone",
+      "namePt": "Arenito Liso",
+      "nameEn": "Smooth Sandstone",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "sand",
+        "color": "#E3D5AA",
+        "accent": "#D1C090"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_sandstone_stairs",
+      "namePt": "Escadas de Arenito Liso",
+      "nameEn": "Smooth Sandstone Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "sand",
+        "color": "#E3D5AA",
+        "accent": "#D1C090"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_sandstone_slab",
+      "namePt": "Laje de Arenito Liso",
+      "nameEn": "Smooth Sandstone Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "sand",
+        "color": "#E3D5AA",
+        "accent": "#D1C090"
       }
     },
     {
@@ -3490,9 +3607,9 @@
       "nameEn": "Nether Wart Block",
       "shape": "cube",
       "texture": {
-        "pattern": "cobble",
-        "color": "#8A1216",
-        "accent": "#5A080B"
+        "pattern": "wart",
+        "color": "#860F15",
+        "accent": "#520609"
       }
     },
     {
@@ -3503,9 +3620,9 @@
       "nameEn": "Red Mushroom Block",
       "shape": "cube",
       "texture": {
-        "pattern": "cobble",
-        "color": "#CC2525",
-        "accent": "#EFEFEF"
+        "pattern": "mushroom_red",
+        "color": "#CC2323",
+        "accent": "#F3EFEA"
       }
     },
     {
