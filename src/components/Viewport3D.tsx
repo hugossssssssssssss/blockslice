@@ -38,6 +38,7 @@ function AtmosphereIcon({ mode }: { mode: AtmosphereMode }) {
 
 export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const statsRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<Scene3DController | null>(null);
   const needsInitialSyncRef = useRef(true);
   const tapCbRef = useRef(onVoxelTap);
@@ -61,6 +62,11 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
     if (!el) return;
     const ctrl = new Scene3DController(el, {
       onVoxelTap: (key, pos) => tapCbRef.current?.(key, pos),
+      onStats: (st) => {
+        if (statsRef.current) {
+          statsRef.current.textContent = `${st.fps} fps · ${st.calls} dc`;
+        }
+      },
     });
     controllerRef.current = ctrl;
     needsInitialSyncRef.current = true;
@@ -121,6 +127,10 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
   return (
     <div className="relative h-full w-full touch-none select-none overflow-hidden bg-[#0B0E14]">
       <div ref={containerRef} className="h-full w-full touch-none select-none" data-testid="viewport-3d" />
+      <div
+        ref={statsRef}
+        className="pointer-events-none absolute left-2.5 top-2 z-10 rounded-md bg-black/45 px-1.5 py-0.5 font-mono text-[10px] text-slate-300/85"
+      />
 
       {/* Single ultra-compact floating HUD pill (no backdrop-blur over WebGL for silky mobile FPS) */}
       <div className="pointer-events-auto absolute bottom-[calc(70px+env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#111622]/94 p-1 shadow-lg">
