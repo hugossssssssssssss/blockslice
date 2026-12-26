@@ -864,6 +864,16 @@ export class TextureLibrary {
     }
   }
 
+  getThreeMaterial(blockId: string): THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[] {
+    const set = this.getThreeMaterialSet(blockId);
+    // Single material cuts WebGL draw calls by 6x on BoxGeometry (no 6-group material split!)
+    const first = set[0];
+    if (set[2] === first && set[3] === first) {
+      return first;
+    }
+    return set;
+  }
+
   getThreeMaterialSet(blockId: string): THREE.MeshLambertMaterial[] {
     const cached = this.threeMaterials.get(blockId);
     if (cached) return cached;

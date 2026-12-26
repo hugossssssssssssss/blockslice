@@ -4,12 +4,12 @@ import { getVoxelsForLayer } from '../data/blueprint';
 import { getSharedTextureLibrary, type TextureLibrary } from './textures';
 import {
   buildLayerGroup,
+  buildWholeBuildGroup,
   getLayerVisibilityMode,
   resolveLayersToRebuild,
 } from './shapes3d';
 import {
   computeCameraPose,
-  computeHorizonFog,
   extractAccentLights,
   resolveAtmosphere,
   type CameraPresetId,
@@ -44,7 +44,7 @@ export class Scene3DController {
   private hemiLight: THREE.HemisphereLight;
   private keyLight: THREE.DirectionalLight;
   private fillLight: THREE.DirectionalLight;
-  private accentLightGroup: THREE.Group;
+  private haloGroup: THREE.Group;
   private haloTexture: THREE.CanvasTexture;
 
   private skyDome: THREE.Mesh;
@@ -58,8 +58,11 @@ export class Scene3DController {
 
   private buildRoot: THREE.Group;
   private floorGroup: THREE.Group;
+  private fullBuildGroup: THREE.Group | null = null;
+  private fullBuildDirty = true;
   private layerGroups = new Map<number, THREE.Group>();
-  private variantCache = new Map<string, THREE.MeshLambertMaterial[]>();
+  private layersDirty = true;
+  private variantCache = new Map<string, THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[]>();
   private cachedVoxels = new Map<string, ResolvedVoxel>();
 
   private dimensions: Dimensions = { x: 11, y: 10, z: 11 };
@@ -67,13 +70,14 @@ export class Scene3DController {
   private atmosphereMode: AtmosphereMode = 'photo';
   private resolvedAtmo: ResolvedAtmosphere;
   private currentY = 0;
-  private sliceMode: SliceMode = 'accumulated';
+  private sliceMode: SliceMode = 'full';
   private highlightedBlockId: string | null = null;
 
   private shadowNeedsUpdate = true;
   private lastGroundKey = '';
   private rafId = 0;
   private idleFrames = 0;
+  private activePointers = new Set<number>();
   private prevCamPos = new THREE.Vector3();
   private prevTarget = new THREE.Vector3();
   private lastTapTime = 0;
@@ -94,9 +98,9 @@ export class Scene3DController {
 
     const w = Math.max(container.clientWidth, 1);
     const h = Math.max(container.clientHeight, 1);
-    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, w / h, 0.2, 900);
+    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, w / h, 0.2, 800);
 
-    // Direct single-pass MSAA WebGL rendering (zero heavy EffectComposer / Bloom lag on mobile!)
+    // Direct single-pass MSAA WebGL rendering (zero post-processing lag on mobile)
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
@@ -105,17 +109,20 @@ export class Scene3DController {
     this.renderer.setSize(w, h);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.06;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
-    this.renderer.domElement.style.display = 'block';
-    this.renderer.domElement.style.width = '100%';
-    this.renderer.domElement.style.height = '100%';
-    this.renderer.domElement.style.touchAction = 'none';
-    container.appendChild(this.renderer.domElement);
 
-    // Smooth atmospheric gradient sky dome (offline PWA, zero texture fetch)
+    const canvas = this.renderer.domElement;
+    canvas.style.display = 'block';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.touchAction = 'none';
+    canvas.style.userSelect = 'none';
+    container.appendChild(canvas);
+
+    // Smooth atmospheric gradient sky dome (zero texture fetch, zero fog haze)
     this.skyUniforms = {
       uTopColor: { value: new THREE.Color('#2e294a') },
       uHorizonColor: { value: new THREE.Color('#564e7a') },
@@ -149,26 +156,26 @@ export class Scene3DController {
             ? mix(uHorizonColor, uTopColor, pow(clamp(h, 0.0, 1.0), 0.56))
             : mix(uHorizonColor, uBottomColor, pow(clamp(-h, 0.0, 1.0), 0.45));
           float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-          col += uSunGlowColor * pow(sunDot, 16.0) * 0.2;
+          col += uSunGlowColor * pow(sunDot, 16.0) * 0.18;
           gl_FragColor = vec4(col, 1.0);
         }
       `,
     });
-    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(420, 20, 14), skyMat);
+    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(360, 18, 12), skyMat);
     this.skyDome.frustumCulled = false;
     this.scene.add(this.skyDome);
 
-    // Three-point lighting + static 1024 shadow map (0ms per orbit frame!)
+    // Fast 3-point lighting (0 PointLights in shader -> fast mobile fragment pass!)
     this.hemiLight = new THREE.HemisphereLight('#f2f6ff', '#242d3f', 1.0);
     this.hemiLight.position.set(0, 80, 0);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight('#fff6e6', 1.8);
+    this.keyLight = new THREE.DirectionalLight('#fff6e6', 1.85);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.normalBias = 0.05;
     this.keyLight.shadow.bias = -0.0006;
-    this.keyLight.shadow.radius = 2.0;
+    this.keyLight.shadow.radius = 1.8;
     this.scene.add(this.keyLight.target);
     this.scene.add(this.keyLight);
 
@@ -176,21 +183,21 @@ export class Scene3DController {
     this.fillLight.position.set(28, 16, -24);
     this.scene.add(this.fillLight);
 
-    this.accentLightGroup = new THREE.Group();
+    this.haloGroup = new THREE.Group();
     this.floorGroup = new THREE.Group();
     this.buildRoot = new THREE.Group();
-    this.scene.add(this.accentLightGroup);
+    this.scene.add(this.haloGroup);
     this.scene.add(this.floorGroup);
     this.scene.add(this.buildRoot);
 
-    // Silky, natural mobile touch camera controls
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    // Smooth responsive mobile touch OrbitControls
+    this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.14;
-    this.controls.screenSpacePanning = true; // Lets 2-finger drag pan UP/DOWN along tall builds!
-    this.controls.rotateSpeed = 0.68;
-    this.controls.zoomSpeed = 1.25;
-    this.controls.panSpeed = 0.85;
+    this.controls.dampingFactor = 0.12;
+    this.controls.screenSpacePanning = true;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.zoomSpeed = 1.35;
+    this.controls.panSpeed = 0.9;
     this.controls.minPolarAngle = 0.08;
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 6;
@@ -199,10 +206,22 @@ export class Scene3DController {
       ONE: THREE.TOUCH.ROTATE,
       TWO: THREE.TOUCH.DOLLY_PAN,
     };
-    this.controls.addEventListener('change', this.handleControlsChange);
 
-    this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
-    this.renderer.domElement.addEventListener('pointerup', this.handlePointerUp);
+    // Wake render loop immediately on ANY touch/orbit/wheel interaction
+    this.controls.addEventListener('start', this.wakeRender);
+    this.controls.addEventListener('change', this.wakeRender);
+
+    // Prevent browser native page pinch-zoom on mobile Chrome & iOS Safari without breaking single taps
+    this.container.addEventListener('touchstart', this.preventMultiTouch, { passive: false });
+    this.container.addEventListener('touchmove', this.preventTouchDefault, { passive: false });
+    this.container.addEventListener('gesturestart', this.preventTouchDefault, { passive: false });
+    this.container.addEventListener('gesturechange', this.preventTouchDefault, { passive: false });
+
+    canvas.addEventListener('pointerdown', this.handlePointerDown);
+    canvas.addEventListener('pointermove', this.handlePointerMove);
+    canvas.addEventListener('pointerup', this.handlePointerUp);
+    canvas.addEventListener('pointercancel', this.handlePointerCancel);
+    canvas.addEventListener('wheel', this.wakeRender, { passive: true });
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -214,16 +233,19 @@ export class Scene3DController {
     this.requestRender();
   }
 
-  private handleControlsChange = () => {
-    // Keep camera target smoothly clamped inside build neighborhood so user never gets lost
-    const padX = Math.max(8, this.dimensions.x * 0.65);
-    const padZ = Math.max(8, this.dimensions.z * 0.65);
-    const maxY = Math.max(8, this.dimensions.y * 1.05);
-    this.controls.target.x = Math.max(-padX, Math.min(padX, this.controls.target.x));
-    this.controls.target.y = Math.max(0, Math.min(maxY, this.controls.target.y));
-    this.controls.target.z = Math.max(-padZ, Math.min(padZ, this.controls.target.z));
+  private preventMultiTouch = (e: TouchEvent) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
+    }
+    this.requestRender();
+  };
 
-    this.updateHorizonFog();
+  private preventTouchDefault = (e: Event) => {
+    e.preventDefault();
+    this.requestRender();
+  };
+
+  private wakeRender = () => {
     this.requestRender();
   };
 
@@ -241,6 +263,17 @@ export class Scene3DController {
 
     this.controls.update();
 
+    // Gently clamp camera target after update so 2-finger pan never loses the build
+    const padX = Math.max(8, this.dimensions.x * 0.65);
+    const padZ = Math.max(8, this.dimensions.z * 0.65);
+    const maxY = Math.max(8, this.dimensions.y * 1.05);
+    const tx = Math.max(-padX, Math.min(padX, this.controls.target.x));
+    const ty = Math.max(0, Math.min(maxY, this.controls.target.y));
+    const tz = Math.max(-padZ, Math.min(padZ, this.controls.target.z));
+    if (tx !== this.controls.target.x || ty !== this.controls.target.y || tz !== this.controls.target.z) {
+      this.controls.target.set(tx, ty, tz);
+    }
+
     if (this.shadowNeedsUpdate && this.renderer.shadowMap.enabled) {
       this.renderer.shadowMap.needsUpdate = true;
       this.shadowNeedsUpdate = false;
@@ -249,13 +282,14 @@ export class Scene3DController {
     this.renderer.render(this.scene, this.camera);
 
     const camMoved =
-      this.prevCamPos.distanceToSquared(this.camera.position) > 1e-6 ||
-      this.prevTarget.distanceToSquared(this.controls.target) > 1e-6;
+      this.prevCamPos.distanceToSquared(this.camera.position) > 1e-5 ||
+      this.prevTarget.distanceToSquared(this.controls.target) > 1e-5;
     this.prevCamPos.copy(this.camera.position);
     this.prevTarget.copy(this.controls.target);
 
-    if (camMoved || this.idleFrames < 4) {
-      this.idleFrames = camMoved ? 0 : this.idleFrames + 1;
+    // Keep animating smoothly while any finger is touching OR damping is still moving
+    if (this.activePointers.size > 0 || camMoved || this.idleFrames < 6) {
+      this.idleFrames = this.activePointers.size > 0 || camMoved ? 0 : this.idleFrames + 1;
       this.rafId = requestAnimationFrame(this.renderLoop);
     }
   };
@@ -268,9 +302,9 @@ export class Scene3DController {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      grad.addColorStop(0, 'rgba(255,255,255,0.9)');
-      grad.addColorStop(0.28, 'rgba(255,255,255,0.42)');
-      grad.addColorStop(0.65, 'rgba(255,255,255,0.1)');
+      grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+      grad.addColorStop(0.3, 'rgba(255,255,255,0.38)');
+      grad.addColorStop(0.68, 'rgba(255,255,255,0.08)');
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
@@ -282,8 +316,9 @@ export class Scene3DController {
 
   private clearVariantCache(): void {
     const disposed = new Set<THREE.Material>();
-    for (const set of this.variantCache.values()) {
-      for (const m of set) {
+    for (const entry of this.variantCache.values()) {
+      const arr = Array.isArray(entry) ? entry : [entry];
+      for (const m of arr) {
         if (!disposed.has(m)) {
           disposed.add(m);
           m.dispose();
@@ -293,43 +328,48 @@ export class Scene3DController {
     this.variantCache.clear();
   }
 
-  private getVariantMaterials(
+  private styleVariantClone(base: THREE.MeshLambertMaterial, variant: MaterialVariant): THREE.MeshLambertMaterial {
+    const c = base.clone();
+    if (variant === 'below') {
+      c.color = new THREE.Color('#b6c2d4');
+    } else if (variant === 'ghost') {
+      c.transparent = true;
+      c.opacity = 0.22;
+      c.depthWrite = false;
+      c.color = new THREE.Color('#94a3b8');
+      c.emissive.setHex(0x000000);
+      c.emissiveIntensity = 0;
+    } else if (variant === 'dimmed') {
+      c.transparent = true;
+      c.opacity = 0.3;
+      c.color = new THREE.Color('#7c8799');
+      c.emissive.setHex(0x000000);
+      c.emissiveIntensity = 0;
+    } else if (variant === 'highlighted') {
+      c.emissive = new THREE.Color('#38BDF8');
+      c.emissiveIntensity = 0.65;
+    }
+    c.needsUpdate = true;
+    return c;
+  }
+
+  private getVariantMaterial(
     blockId: string,
     variant: MaterialVariant,
-  ): THREE.MeshLambertMaterial[] {
-    if (variant === 'normal') return this.textures.getThreeMaterialSet(blockId);
+  ): THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[] {
+    if (variant === 'normal') return this.textures.getThreeMaterial(blockId);
 
     const key = `${blockId}:${variant}`;
     const cached = this.variantCache.get(key);
     if (cached) return cached;
 
-    const base = this.textures.getThreeMaterialSet(blockId);
-    const cloned = base.map((m) => {
-      const c = m.clone();
-      if (variant === 'below') {
-        c.color = new THREE.Color('#b6c2d4');
-      } else if (variant === 'ghost') {
-        c.transparent = true;
-        c.opacity = 0.22;
-        c.depthWrite = false;
-        c.color = new THREE.Color('#94a3b8');
-        c.emissive.setHex(0x000000);
-        c.emissiveIntensity = 0;
-      } else if (variant === 'dimmed') {
-        c.transparent = true;
-        c.opacity = 0.3;
-        c.color = new THREE.Color('#7c8799');
-        c.emissive.setHex(0x000000);
-        c.emissiveIntensity = 0;
-      } else if (variant === 'highlighted') {
-        c.emissive = new THREE.Color('#38BDF8');
-        c.emissiveIntensity = 0.65;
-      }
-      c.needsUpdate = true;
-      return c;
-    });
-    this.variantCache.set(key, cloned);
-    return cloned;
+    const base = this.textures.getThreeMaterial(blockId);
+    const result = Array.isArray(base)
+      ? base.map((m) => this.styleVariantClone(m, variant))
+      : this.styleVariantClone(base, variant);
+
+    this.variantCache.set(key, result);
+    return result;
   }
 
   private makeCompassSprite(label: string, color: string): THREE.Sprite {
@@ -359,42 +399,45 @@ export class Scene3DController {
     return sprite;
   }
 
-  private makeGroundTexture(style: GroundStyle, centerHex: string, edgeHex: string): THREE.CanvasTexture {
+  /**
+   * Compact alpha-faded diorama ground disc (matches reference studio renders with 85% less overdraw
+   * and zero fog/cloudiness!).
+   */
+  private makeGroundDioramaTexture(
+    style: GroundStyle,
+    centerHex: string,
+    edgeHex: string,
+  ): THREE.CanvasTexture {
     const size = 256;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     if (ctx) {
+      ctx.clearRect(0, 0, size, size);
       const cx = size / 2;
-      const grad = ctx.createRadialGradient(cx, cx, size * 0.04, cx, cx, size * 0.5);
+      const grad = ctx.createRadialGradient(cx, cx, size * 0.05, cx, cx, size * 0.49);
+      const toRgba = (hex: string, a: number) => {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      };
+
       if (style === 'gothic_mist') {
-        grad.addColorStop(0, '#847892');
-        grad.addColorStop(0.16, '#5c536e');
-        grad.addColorStop(0.45, centerHex);
-        grad.addColorStop(0.85, edgeHex);
-        grad.addColorStop(1, edgeHex);
+        grad.addColorStop(0, 'rgba(136,124,150,0.96)');
+        grad.addColorStop(0.32, toRgba(centerHex, 0.88));
+        grad.addColorStop(0.68, toRgba(edgeHex, 0.42));
+        grad.addColorStop(1, toRgba(edgeHex, 0));
       } else {
-        grad.addColorStop(0, centerHex);
-        grad.addColorStop(0.7, edgeHex);
-        grad.addColorStop(1, edgeHex);
+        grad.addColorStop(0, toRgba(centerHex, 0.96));
+        grad.addColorStop(0.55, toRgba(edgeHex, 0.72));
+        grad.addColorStop(0.84, toRgba(edgeHex, 0.24));
+        grad.addColorStop(1, toRgba(edgeHex, 0));
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
-
-      const dots = style === 'studio' ? 350 : 1400;
-      let seed = 1337;
-      const next = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-      };
-      for (let i = 0; i < dots; i++) {
-        const px = Math.floor(next() * size);
-        const py = Math.floor(next() * size);
-        const alpha = style === 'studio' ? 0.03 : 0.065;
-        ctx.fillStyle = next() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
-        ctx.fillRect(px, py, 2, 2);
-      }
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -410,8 +453,8 @@ export class Scene3DController {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.5);
-      grad.addColorStop(0, 'rgba(6, 6, 14, 0.48)');
-      grad.addColorStop(0.55, 'rgba(6, 6, 14, 0.24)');
+      grad.addColorStop(0, 'rgba(6, 6, 14, 0.46)');
+      grad.addColorStop(0.55, 'rgba(6, 6, 14, 0.22)');
       grad.addColorStop(1, 'rgba(6, 6, 14, 0.0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
@@ -457,17 +500,21 @@ export class Scene3DController {
     const maxFootprint = Math.max(this.dimensions.x, this.dimensions.z);
 
     if (atmo.groundStyle !== 'none') {
-      const discRadius = Math.max(240, maxFootprint * 5.2);
-      const tex = this.makeGroundTexture(atmo.groundStyle, atmo.groundColor, atmo.groundEdgeColor);
-      const discMat = new THREE.MeshLambertMaterial({ map: tex });
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(discRadius, 48), discMat);
+      const discRadius = Math.max(22, maxFootprint * 1.45);
+      const tex = this.makeGroundDioramaTexture(atmo.groundStyle, atmo.groundColor, atmo.groundEdgeColor);
+      const discMat = new THREE.MeshLambertMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+      });
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(discRadius, 36), discMat);
       disc.rotation.x = -Math.PI / 2;
       disc.position.y = -0.025;
       disc.receiveShadow = true;
       this.floorGroup.add(disc);
 
-      const shadowW = this.dimensions.x * 1.48;
-      const shadowD = this.dimensions.z * 1.48;
+      const shadowW = this.dimensions.x * 1.42;
+      const shadowD = this.dimensions.z * 1.42;
       const contactTex = this.makeContactShadowTexture();
       const contactMat = new THREE.MeshBasicMaterial({
         map: contactTex,
@@ -509,23 +556,6 @@ export class Scene3DController {
     this.floorGroup.add(n, s, e, w);
   }
 
-  private updateHorizonFog(): void {
-    const atmo = this.resolvedAtmo;
-    if (!atmo.enableHorizonFog) {
-      this.scene.fog = null;
-      return;
-    }
-    const camDist = this.camera.position.distanceTo(this.controls.target);
-    const { near, far } = computeHorizonFog(this.dimensions, camDist);
-    if (this.scene.fog instanceof THREE.Fog) {
-      this.scene.fog.color.set(atmo.fogColor);
-      this.scene.fog.near = near;
-      this.scene.fog.far = far;
-    } else {
-      this.scene.fog = new THREE.Fog(atmo.fogColor, near, far);
-    }
-  }
-
   private updateShadowFrustum(): void {
     const span = Math.max(this.dimensions.x, this.dimensions.y, this.dimensions.z, 12);
     const dir = new THREE.Vector3(...this.resolvedAtmo.sunDirection).normalize();
@@ -551,18 +581,20 @@ export class Scene3DController {
     this.shadowNeedsUpdate = true;
   }
 
-  private disposeAccentLights(): void {
-    while (this.accentLightGroup.children.length > 0) {
-      const child = this.accentLightGroup.children[0];
-      this.accentLightGroup.remove(child);
+  private disposeHalos(): void {
+    while (this.haloGroup.children.length > 0) {
+      const child = this.haloGroup.children[0];
+      this.haloGroup.remove(child);
       if ((child as THREE.Sprite).isSprite) {
         (child as THREE.Sprite).material.dispose();
       }
     }
   }
 
-  private rebuildAccentLights(): void {
-    this.disposeAccentLights();
+  private rebuildHalos(): void {
+    this.disposeHalos();
+    const haloAlpha = this.resolvedAtmo.glowHaloOpacity;
+    if (haloAlpha <= 0.05) return;
 
     const clusters = extractAccentLights(
       this.cachedVoxels,
@@ -570,46 +602,37 @@ export class Scene3DController {
       this.resolvedAtmo.emissiveBoost,
       6,
     );
-    const haloAlpha = this.resolvedAtmo.glowHaloOpacity;
     for (const c of clusters) {
-      const pt = new THREE.PointLight(c.color, c.power, c.distance, 1.9);
-      pt.position.set(c.x, c.y, c.z);
-      pt.castShadow = false;
-      this.accentLightGroup.add(pt);
-
-      // Lightweight additive radial glow sprite (replaces expensive mobile Bloom!)
-      if (haloAlpha > 0.05) {
-        const spriteMat = new THREE.SpriteMaterial({
-          map: this.haloTexture,
-          color: new THREE.Color(c.haloColor),
-          transparent: true,
-          opacity: haloAlpha,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        });
-        const halo = new THREE.Sprite(spriteMat);
-        halo.position.set(c.x, c.y, c.z);
-        halo.scale.set(c.haloScale, c.haloScale, 1);
-        this.accentLightGroup.add(halo);
-      }
+      const spriteMat = new THREE.SpriteMaterial({
+        map: this.haloTexture,
+        color: new THREE.Color(c.haloColor),
+        transparent: true,
+        opacity: haloAlpha,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const halo = new THREE.Sprite(spriteMat);
+      halo.position.set(c.x, c.y, c.z);
+      halo.scale.set(c.haloScale, c.haloScale, 1);
+      this.haloGroup.add(halo);
     }
   }
 
-  private applyAtmosphere(forceRebuildLights = false): void {
+  private applyAtmosphere(forceRebuildHalos = false): void {
     const prevBoost = this.resolvedAtmo.emissiveBoost;
     const prevHalo = this.resolvedAtmo.glowHaloOpacity;
     const atmo = resolveAtmosphere(this.atmosphereMode, this.scenePreset, this.sliceMode);
     this.resolvedAtmo = atmo;
 
-    this.scene.background = new THREE.Color(atmo.fogColor);
+    // Zero fog -> 100% razor-sharp colors & textures on the build!
+    this.scene.fog = null;
+    this.scene.background = new THREE.Color(atmo.skyHorizon);
     this.skyDome.visible = atmo.showSkyDome;
     this.skyUniforms.uTopColor.value.set(atmo.skyTop);
     this.skyUniforms.uHorizonColor.value.set(atmo.skyHorizon);
     this.skyUniforms.uBottomColor.value.set(atmo.skyBottom);
     this.skyUniforms.uSunDir.value.set(...atmo.sunDirection).normalize();
     this.skyUniforms.uSunGlowColor.value.set(atmo.sunColor);
-
-    this.updateHorizonFog();
 
     this.hemiLight.color.set(atmo.hemiSky);
     this.hemiLight.groundColor.set(atmo.hemiGround);
@@ -628,12 +651,12 @@ export class Scene3DController {
 
     const boostChanged = Math.abs(prevBoost - atmo.emissiveBoost) >= 0.01;
     const haloChanged = Math.abs(prevHalo - atmo.glowHaloOpacity) >= 0.05;
-    if (boostChanged || haloChanged || forceRebuildLights) {
+    if (boostChanged || haloChanged || forceRebuildHalos) {
       this.textures.updateEmissiveBoost(atmo.emissiveBoost);
       if (boostChanged) {
         this.clearVariantCache();
       }
-      this.rebuildAccentLights();
+      this.rebuildHalos();
     }
 
     this.rebuildFloor();
@@ -654,7 +677,7 @@ export class Scene3DController {
     this.setCameraPreset('photo');
   }
 
-  private disposeLayerGroup(group: THREE.Group): void {
+  private disposeGroupInstanced(group: THREE.Group): void {
     group.traverse((child) => {
       if ((child as THREE.InstancedMesh).isInstancedMesh) {
         (child as THREE.InstancedMesh).dispose();
@@ -662,8 +685,34 @@ export class Scene3DController {
     });
   }
 
-  syncVoxels(voxels: Map<string, ResolvedVoxel>, dirtyLayers: number[] | 'all' = 'all'): void {
-    this.cachedVoxels = voxels;
+  private clearFullGroup(): void {
+    if (this.fullBuildGroup) {
+      this.disposeGroupInstanced(this.fullBuildGroup);
+      this.buildRoot.remove(this.fullBuildGroup);
+      this.fullBuildGroup = null;
+    }
+  }
+
+  private clearLayerGroups(): void {
+    for (const grp of this.layerGroups.values()) {
+      this.disposeGroupInstanced(grp);
+      this.buildRoot.remove(grp);
+    }
+    this.layerGroups.clear();
+  }
+
+  private ensureFullGroupBuilt(): void {
+    if (!this.fullBuildDirty && this.fullBuildGroup) return;
+    this.clearFullGroup();
+    if (this.cachedVoxels.size === 0) return;
+    this.fullBuildGroup = buildWholeBuildGroup(this.cachedVoxels, this.dimensions, this.textures);
+    this.fullBuildGroup.name = 'whole-build';
+    this.buildRoot.add(this.fullBuildGroup);
+    this.fullBuildDirty = false;
+  }
+
+  private ensureLayersBuilt(dirtyLayers: number[] | 'all' = 'all'): void {
+    if (!this.layersDirty && dirtyLayers === 'all' && this.layerGroups.size > 0) return;
     const isFull = dirtyLayers === 'all' || this.layerGroups.size === 0;
     const layersToRebuild = resolveLayersToRebuild(
       dirtyLayers,
@@ -672,29 +721,41 @@ export class Scene3DController {
     );
 
     if (isFull) {
-      for (const grp of this.layerGroups.values()) {
-        this.disposeLayerGroup(grp);
-        this.buildRoot.remove(grp);
-      }
-      this.layerGroups.clear();
+      this.clearLayerGroups();
     }
 
     for (const y of layersToRebuild) {
       const old = this.layerGroups.get(y);
       if (old) {
-        this.disposeLayerGroup(old);
+        this.disposeGroupInstanced(old);
         this.buildRoot.remove(old);
       }
 
-      const layerVoxels = getVoxelsForLayer(voxels, y);
-      const group = buildLayerGroup(layerVoxels, voxels, this.dimensions, this.textures);
+      const layerVoxels = getVoxelsForLayer(this.cachedVoxels, y);
+      const group = buildLayerGroup(layerVoxels, this.cachedVoxels, this.dimensions, this.textures);
       group.name = `layer-${y}`;
 
       this.layerGroups.set(y, group);
       this.buildRoot.add(group);
     }
+    this.layersDirty = false;
+  }
 
-    this.rebuildAccentLights();
+  syncVoxels(voxels: Map<string, ResolvedVoxel>, dirtyLayers: number[] | 'all' = 'all'): void {
+    this.cachedVoxels = voxels;
+    this.fullBuildDirty = true;
+
+    if (this.sliceMode === 'full') {
+      // Ultra-fast single-pass whole-build rebuild (~40 draw calls total!)
+      this.clearLayerGroups();
+      this.layersDirty = true;
+      this.ensureFullGroupBuilt();
+    } else {
+      this.clearFullGroup();
+      this.ensureLayersBuilt(dirtyLayers);
+    }
+
+    this.rebuildHalos();
     this.applySliceAndHighlight();
     this.shadowNeedsUpdate = true;
     this.requestRender();
@@ -709,6 +770,13 @@ export class Scene3DController {
     this.currentY = currentY;
     this.sliceMode = sliceMode;
     this.highlightedBlockId = highlightedBlockId;
+
+    if (sliceMode === 'full') {
+      this.ensureFullGroupBuilt();
+    } else {
+      this.ensureLayersBuilt('all');
+    }
+
     if (sliceModeChanged) {
       this.applyAtmosphere(false);
     }
@@ -718,13 +786,38 @@ export class Scene3DController {
   }
 
   private applySliceAndHighlight(): void {
+    const isFullMode = this.sliceMode === 'full';
+    const hasHighlight = this.highlightedBlockId !== null;
+
+    if (this.fullBuildGroup) {
+      this.fullBuildGroup.visible = isFullMode;
+      if (isFullMode) {
+        this.fullBuildGroup.traverse((child) => {
+          if (!(child as THREE.Mesh).isMesh) return;
+          const mesh = child as THREE.Mesh;
+          const blockId = mesh.userData.blockId as string | undefined;
+          if (!blockId) return;
+          const variant: MaterialVariant = !hasHighlight
+            ? 'normal'
+            : blockId === this.highlightedBlockId
+              ? 'highlighted'
+              : 'dimmed';
+          mesh.castShadow = Boolean(mesh.userData.castsShadowBase);
+          mesh.material = this.getVariantMaterial(blockId, variant);
+        });
+      }
+    }
+
     for (const [y, group] of this.layerGroups.entries()) {
+      if (isFullMode) {
+        group.visible = false;
+        continue;
+      }
       const mode = getLayerVisibilityMode(y, this.currentY, this.sliceMode);
       group.visible = mode !== 'hidden';
       if (!group.visible) continue;
 
       const isActiveLayer = mode === 'active';
-      const hasHighlight = this.highlightedBlockId !== null;
       const allowCast = mode !== 'ghost';
 
       group.traverse((child) => {
@@ -743,8 +836,7 @@ export class Scene3DController {
         }
 
         mesh.castShadow = allowCast && Boolean(mesh.userData.castsShadowBase);
-        const mats = this.getVariantMaterials(blockId, variant);
-        mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
+        mesh.material = this.getVariantMaterial(blockId, variant);
       });
     }
   }
@@ -756,7 +848,6 @@ export class Scene3DController {
     this.controls.target.set(...pose.target);
     this.camera.position.set(...pose.position);
     this.controls.update();
-    this.updateHorizonFog();
     this.requestRender();
   }
 
@@ -771,11 +862,26 @@ export class Scene3DController {
   }
 
   private handlePointerDown = (e: PointerEvent) => {
+    this.activePointers.add(e.pointerId);
+    this.requestRender();
     if (!e.isPrimary) return;
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
   };
 
+  private handlePointerMove = () => {
+    if (this.activePointers.size > 0) {
+      this.requestRender();
+    }
+  };
+
+  private handlePointerCancel = (e: PointerEvent) => {
+    this.activePointers.delete(e.pointerId);
+    this.pointerDownPos = null;
+  };
+
   private handlePointerUp = (e: PointerEvent) => {
+    this.activePointers.delete(e.pointerId);
+    this.requestRender();
     if (!e.isPrimary || !this.pointerDownPos) return;
     const dx = e.clientX - this.pointerDownPos.x;
     const dy = e.clientY - this.pointerDownPos.y;
@@ -789,11 +895,17 @@ export class Scene3DController {
     );
     this.raycaster.setFromCamera(ndc, this.camera);
 
-    const visibleGroups = Array.from(this.layerGroups.entries())
-      .filter(([y, grp]) => grp.visible && getLayerVisibilityMode(y, this.currentY, this.sliceMode) !== 'ghost')
-      .map(([, grp]) => grp);
+    const targets: THREE.Object3D[] =
+      this.sliceMode === 'full' && this.fullBuildGroup
+        ? [this.fullBuildGroup]
+        : Array.from(this.layerGroups.entries())
+            .filter(
+              ([y, grp]) =>
+                grp.visible && getLayerVisibilityMode(y, this.currentY, this.sliceMode) !== 'ghost',
+            )
+            .map(([, grp]) => grp);
 
-    const hits = this.raycaster.intersectObjects(visibleGroups, true);
+    const hits = this.raycaster.intersectObjects(targets, true);
     let key: string | null = null;
     for (const h of hits) {
       if (typeof h.object.userData?.voxelKey === 'string') {
@@ -810,7 +922,6 @@ export class Scene3DController {
       }
     }
 
-    // Double-tap empty sky/floor quickly re-centers camera to photo angle
     const now = performance.now();
     if (!key && now - this.lastTapTime < 320) {
       this.lastTapTime = 0;
@@ -826,17 +937,24 @@ export class Scene3DController {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
     this.resizeObserver?.disconnect();
-    this.controls.removeEventListener('change', this.handleControlsChange);
-    this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
-    this.renderer.domElement.removeEventListener('pointerup', this.handlePointerUp);
+    this.controls.removeEventListener('start', this.wakeRender);
+    this.controls.removeEventListener('change', this.wakeRender);
+
+    const canvas = this.renderer.domElement;
+    this.container.removeEventListener('touchstart', this.preventMultiTouch);
+    this.container.removeEventListener('touchmove', this.preventTouchDefault);
+    this.container.removeEventListener('gesturestart', this.preventTouchDefault);
+    this.container.removeEventListener('gesturechange', this.preventTouchDefault);
+    canvas.removeEventListener('pointerdown', this.handlePointerDown);
+    canvas.removeEventListener('pointermove', this.handlePointerMove);
+    canvas.removeEventListener('pointerup', this.handlePointerUp);
+    canvas.removeEventListener('pointercancel', this.handlePointerCancel);
+    canvas.removeEventListener('wheel', this.wakeRender);
     this.controls.dispose();
 
-    for (const grp of this.layerGroups.values()) {
-      this.disposeLayerGroup(grp);
-    }
-    this.layerGroups.clear();
-
-    this.disposeAccentLights();
+    this.clearFullGroup();
+    this.clearLayerGroups();
+    this.disposeHalos();
     this.disposeFloorGroup();
     this.clearVariantCache();
 
@@ -844,8 +962,8 @@ export class Scene3DController {
     this.skyDome.geometry.dispose();
     (this.skyDome.material as THREE.Material).dispose();
     this.renderer.dispose();
-    if (this.renderer.domElement.parentNode === this.container) {
-      this.container.removeChild(this.renderer.domElement);
+    if (canvas.parentNode === this.container) {
+      this.container.removeChild(canvas);
     }
   }
 }

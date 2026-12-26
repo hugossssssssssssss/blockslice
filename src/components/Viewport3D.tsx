@@ -119,8 +119,8 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
   const activeCam = CAMERA_CYCLE[camIdx] ?? CAMERA_CYCLE[0];
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0B0E14]">
-      <div ref={containerRef} className="h-full w-full" data-testid="viewport-3d" />
+    <div className="relative h-full w-full touch-none select-none overflow-hidden bg-[#0B0E14]">
+      <div ref={containerRef} className="h-full w-full touch-none select-none" data-testid="viewport-3d" />
 
       {/* Single ultra-compact floating HUD pill */}
       <div className="pointer-events-auto absolute bottom-[calc(70px+env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/12 bg-[#111622]/82 p-1 shadow-lg backdrop-blur-md">

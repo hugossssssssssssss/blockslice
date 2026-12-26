@@ -6,6 +6,7 @@ import { TextureLibrary } from '../textures';
 import {
   buildLayerGroup,
   buildVoxelMeshGroup,
+  buildWholeBuildGroup,
   computeNeighborMask,
   computeStairShape,
   computeVoxelOcclusion,
@@ -224,5 +225,27 @@ describe('shapes3d geometry and layer visibility', () => {
     const recessedAo = computeVoxelOcclusion(aoMap, 5, 5, 5);
     expect(exposedAo).toBeGreaterThanOrEqual(0.95);
     expect(recessedAo).toBeLessThanOrEqual(0.78);
+  });
+
+  it('collapses whole multi-layer builds into 1 InstancedMesh per blockId with single material and interior culling', () => {
+    const textures = new TextureLibrary();
+    const voxels = new Map<string, ResolvedVoxel>();
+    // Solid 3x3x3 cobblestone cube: center (1,1,1) is completely surrounded -> culled (26 visible)
+    for (let x = 0; x < 3; x++) {
+      for (let y = 0; y < 3; y++) {
+        for (let z = 0; z < 3; z++) {
+          voxels.set(voxelKey(x, y, z), { x, y, z, blockId: 'minecraft:cobblestone' });
+        }
+      }
+    }
+    const group = buildWholeBuildGroup(voxels, { x: 5, y: 5, z: 5 }, textures);
+    const meshes: THREE.InstancedMesh[] = [];
+    group.traverse((c) => {
+      if ((c as THREE.InstancedMesh).isInstancedMesh) meshes.push(c as THREE.InstancedMesh);
+    });
+    expect(meshes).toHaveLength(1);
+    expect(meshes[0].count).toBe(26);
+    expect(Array.isArray(meshes[0].material)).toBe(false);
+    textures.dispose();
   });
 });
