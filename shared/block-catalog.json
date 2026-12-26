@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "blockCount": 511,
+  "blockCount": 514,
   "blocks": [
     {
       "stackSize": 64,
@@ -6334,6 +6334,46 @@
         "pattern": "chest",
         "color": "#A6722E",
         "accent": "#3F2B10"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:hopper",
+      "namePt": "Funil",
+      "nameEn": "Hopper",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#4B4C50",
+        "accent": "#2D2E32"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:scaffolding",
+      "namePt": "Andaime",
+      "nameEn": "Scaffolding",
+      "shape": "cube",
+      "texture": {
+        "pattern": "planks",
+        "color": "#D4B66A",
+        "accent": "#9B7634",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:carved_pumpkin",
+      "namePt": "Abóbora Esculpida",
+      "nameEn": "Carved Pumpkin",
+      "shape": "cube",
+      "texture": {
+        "pattern": "barrel",
+        "color": "#CF7A1E",
+        "accent": "#6B360A"
       }
     },
     {
