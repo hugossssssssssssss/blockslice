@@ -72,6 +72,8 @@ export type TexturePattern =
   | 'andesite'
   | 'tuff'
   | 'clay'
+  | 'glazed_magenta'
+  | 'crying_obsidian'
   | 'unknown';
 
 export interface BlockTextureSpec {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "blockCount": 409,
+  "blockCount": 419,
   "blocks": [
     {
       "stackSize": 64,
@@ -2788,6 +2788,110 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:polished_tuff",
+      "namePt": "Tufo Polido",
+      "nameEn": "Polished Tuff",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#6E7268",
+        "accent": "#51544D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_tuff_stairs",
+      "namePt": "Escadas de Tufo Polido",
+      "nameEn": "Polished Tuff Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#6E7268",
+        "accent": "#51544D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_tuff_slab",
+      "namePt": "Laje de Tufo Polido",
+      "nameEn": "Polished Tuff Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#6E7268",
+        "accent": "#51544D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_tuff_wall",
+      "namePt": "Muro de Tufo Polido",
+      "nameEn": "Polished Tuff Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#6E7268",
+        "accent": "#51544D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:tuff_bricks",
+      "namePt": "Tijolos de Tufo",
+      "nameEn": "Tuff Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#6D746A",
+        "accent": "#4B5049"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:tuff_brick_stairs",
+      "namePt": "Escadas de Tijolos de Tufo",
+      "nameEn": "Tuff Brick Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#6D746A",
+        "accent": "#4B5049"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:tuff_brick_slab",
+      "namePt": "Laje de Tijolos de Tufo",
+      "nameEn": "Tuff Brick Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#6D746A",
+        "accent": "#4B5049"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:tuff_brick_wall",
+      "namePt": "Muro de Tijolos de Tufo",
+      "nameEn": "Tuff Brick Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#6D746A",
+        "accent": "#4B5049"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:calcite",
       "namePt": "Calcita",
       "nameEn": "Calcite",
@@ -3135,6 +3239,19 @@
         "pattern": "tuff",
         "color": "#1C1329",
         "accent": "#3B2754"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crying_obsidian",
+      "namePt": "Obsidiana Chorosa",
+      "nameEn": "Crying Obsidian",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "crying_obsidian",
+        "color": "#201330",
+        "accent": "#A838E8"
       }
     },
     {
@@ -3754,6 +3871,19 @@
         "pattern": "terracotta",
         "color": "#995D44",
         "accent": "#834D37"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_glazed_terracotta",
+      "namePt": "Azulejo Magenta",
+      "nameEn": "Magenta Glazed Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glazed_magenta",
+        "color": "#D159C6",
+        "accent": "#F6B8F2"
       }
     },
     {

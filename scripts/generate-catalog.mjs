@@ -651,6 +651,29 @@ const STONE_FAMILIES = [
     variants: ['stairs', 'slab', 'wall'],
   },
   {
+    id: 'polished_tuff',
+    stem: 'polished_tuff',
+    pt: 'Tufo Polido',
+    ptOf: 'de Tufo Polido',
+    en: 'Polished Tuff',
+    pattern: 'smooth_stone',
+    color: '#6E7268',
+    accent: '#51544D',
+    variants: ['stairs', 'slab', 'wall'],
+  },
+  {
+    id: 'tuff_bricks',
+    stem: 'tuff_brick',
+    pt: 'Tijolos de Tufo',
+    ptOf: 'de Tijolos de Tufo',
+    en: 'Tuff Bricks',
+    enSingular: 'Tuff Brick',
+    pattern: 'stone_bricks',
+    color: '#6D746A',
+    accent: '#4B5049',
+    variants: ['stairs', 'slab', 'wall'],
+  },
+  {
     id: 'calcite',
     stem: 'calcite',
     pt: 'Calcita',
@@ -782,6 +805,17 @@ const STONE_FAMILIES = [
     pattern: 'tuff',
     color: '#1C1329',
     accent: '#3B2754',
+    variants: [],
+  },
+  {
+    id: 'crying_obsidian',
+    stem: 'crying_obsidian',
+    pt: 'Obsidiana Chorosa',
+    ptOf: 'de Obsidiana Chorosa',
+    en: 'Crying Obsidian',
+    pattern: 'crying_obsidian',
+    color: '#201330',
+    accent: '#A838E8',
     variants: [],
   },
   {
@@ -946,6 +980,14 @@ addBlock({
   category: 'color',
   shape: 'cube',
   texture: { pattern: 'terracotta', color: '#995D44', accent: '#834D37' },
+});
+addBlock({
+  id: 'minecraft:magenta_glazed_terracotta',
+  namePt: 'Azulejo Magenta',
+  nameEn: 'Magenta Glazed Terracotta',
+  category: 'color',
+  shape: 'cube',
+  texture: { pattern: 'glazed_magenta', color: '#D159C6', accent: '#F6B8F2' },
 });
 
 const PALETTE_COLORS = [

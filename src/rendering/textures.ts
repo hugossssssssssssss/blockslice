@@ -254,6 +254,43 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
       break;
     }
 
+    case 'glazed_magenta': {
+      // Iconic Minecraft magenta glazed terracotta bold diagonal arrow/swirl motif
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const border = x === 0 || y === 0 || x === 15 || y === 15;
+          const diag = Math.abs(x - y);
+          const isArrow =
+            (x >= 4 && x <= 11 && y >= 4 && y <= 11 && (diag <= 1 || x === 11 || y === 4)) ||
+            (x >= 2 && x <= 5 && y >= 10 && y <= 13);
+          let c = shadeRgb(color, (rand() - 0.5) * 14);
+          if (border) c = mixRgb(color, [96, 28, 108], 0.55);
+          else if (isArrow) c = shadeRgb(accent, (rand() - 0.5) * 10);
+          else if ((x + y) % 4 === 0) c = shadeRgb(color, -18);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'crying_obsidian': {
+      // Dark volcanic obsidian veined with glowing bright purple-magenta fissures
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          const isVein =
+            ((x === 4 || x === 5) && y >= 2 && y <= 8) ||
+            ((x === 11 || x === 12) && y >= 6 && y <= 13) ||
+            (y === 11 && x >= 3 && x <= 7);
+          let c = shadeRgb(color, (rand() - 0.5) * 18);
+          if (isVein) c = shadeRgb(accent, (rand() - 0.5) * 20);
+          else if (r < 0.14) c = mixRgb(color, accent, 0.35);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
     case 'cobble':
     case 'mossy_cobble': {
       for (let y = 0; y < 16; y++) {
