@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "blockCount": 288,
+  "blockCount": 409,
   "blocks": [
     {
       "stackSize": 64,
@@ -124,6 +124,32 @@
       "texture": {
         "pattern": "trapdoor",
         "color": "#B9925A",
+        "accent": "#8F6A3A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:oak_wood",
+      "namePt": "Madeira de Carvalho",
+      "nameEn": "Oak Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#6B5232",
+        "accent": "#4D3920"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_oak_wood",
+      "namePt": "Madeira de Carvalho Descascada",
+      "nameEn": "Stripped Oak Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#B38C54",
         "accent": "#8F6A3A"
       }
     },
@@ -254,6 +280,32 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:spruce_wood",
+      "namePt": "Madeira de Pinheiro",
+      "nameEn": "Spruce Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#3B2614",
+        "accent": "#25170B"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_spruce_wood",
+      "namePt": "Madeira de Pinheiro Descascada",
+      "nameEn": "Stripped Spruce Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#6F502F",
+        "accent": "#543A1E"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:birch_planks",
       "namePt": "Tábuas de Bétula",
       "nameEn": "Birch Planks",
@@ -374,6 +426,32 @@
       "texture": {
         "pattern": "trapdoor",
         "color": "#D8CB9A",
+        "accent": "#B5A674"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:birch_wood",
+      "namePt": "Madeira de Bétula",
+      "nameEn": "Birch Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#E6E4DC",
+        "accent": "#3D3B37"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_birch_wood",
+      "namePt": "Madeira de Bétula Descascada",
+      "nameEn": "Stripped Birch Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#C9BA82",
         "accent": "#B5A674"
       }
     },
@@ -504,6 +582,32 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:dark_oak_wood",
+      "namePt": "Madeira de Carvalho Escuro",
+      "nameEn": "Dark Oak Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#302013",
+        "accent": "#1D120A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_dark_oak_wood",
+      "namePt": "Madeira de Carvalho Escuro Descascada",
+      "nameEn": "Stripped Dark Oak Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#513B26",
+        "accent": "#2C1B0D"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:jungle_planks",
       "namePt": "Tábuas de Selva",
       "nameEn": "Jungle Planks",
@@ -624,6 +728,32 @@
       "texture": {
         "pattern": "trapdoor",
         "color": "#A97855",
+        "accent": "#82573A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:jungle_wood",
+      "namePt": "Madeira de Selva",
+      "nameEn": "Jungle Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#58441F",
+        "accent": "#485A28"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_jungle_wood",
+      "namePt": "Madeira de Selva Descascada",
+      "nameEn": "Stripped Jungle Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#AF8158",
         "accent": "#82573A"
       }
     },
@@ -754,6 +884,32 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:acacia_wood",
+      "namePt": "Madeira de Acácia",
+      "nameEn": "Acacia Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#69645C",
+        "accent": "#4B4740"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_acacia_wood",
+      "namePt": "Madeira de Acácia Descascada",
+      "nameEn": "Stripped Acacia Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#AE5D34",
+        "accent": "#85401E"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:mangrove_planks",
       "namePt": "Tábuas de Mangue",
       "nameEn": "Mangrove Planks",
@@ -879,6 +1035,32 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:mangrove_wood",
+      "namePt": "Madeira de Mangue",
+      "nameEn": "Mangrove Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#534133",
+        "accent": "#382A20"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_mangrove_wood",
+      "namePt": "Madeira de Mangue Descascada",
+      "nameEn": "Stripped Mangrove Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#7D3934",
+        "accent": "#56211E"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:cherry_planks",
       "namePt": "Tábuas de Cerejeira",
       "nameEn": "Cherry Planks",
@@ -999,6 +1181,32 @@
       "texture": {
         "pattern": "trapdoor",
         "color": "#E5B4BC",
+        "accent": "#C58D98"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cherry_wood",
+      "namePt": "Madeira de Cerejeira",
+      "nameEn": "Cherry Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#3C232C",
+        "accent": "#26141B"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_cherry_wood",
+      "namePt": "Madeira de Cerejeira Descascada",
+      "nameEn": "Stripped Cherry Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#DE9FA9",
         "accent": "#C58D98"
       }
     },
@@ -1249,6 +1457,32 @@
       "texture": {
         "pattern": "trapdoor",
         "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_hyphae",
+      "namePt": "Madeira de Carmesim",
+      "nameEn": "Crimson Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#682438",
+        "accent": "#461525"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_crimson_hyphae",
+      "namePt": "Madeira de Carmesim Descascada",
+      "nameEn": "Stripped Crimson Wood",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#863858",
         "accent": "#542038"
       }
     },
@@ -1540,6 +1774,84 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:chiseled_stone_bricks",
+      "namePt": "Tijolos de Pedra Talhados",
+      "nameEn": "Chiseled Stone Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#7B7C7E",
+        "accent": "#4F5052"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:clay",
+      "namePt": "Argila",
+      "nameEn": "Clay",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "clay",
+        "color": "#9DA4B2",
+        "accent": "#828997"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_deepslate",
+      "namePt": "Ardósia Profunda Polida",
+      "nameEn": "Polished Deepslate",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#484A4F",
+        "accent": "#2E3035"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_deepslate_stairs",
+      "namePt": "Escadas de Ardósia Profunda Polida",
+      "nameEn": "Polished Deepslate Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#484A4F",
+        "accent": "#2E3035"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_deepslate_slab",
+      "namePt": "Laje de Ardósia Profunda Polida",
+      "nameEn": "Polished Deepslate Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#484A4F",
+        "accent": "#2E3035"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_deepslate_wall",
+      "namePt": "Muro de Ardósia Profunda Polida",
+      "nameEn": "Polished Deepslate Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#484A4F",
+        "accent": "#2E3035"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:deepslate",
       "namePt": "Ardósia Profunda",
       "nameEn": "Deepslate",
@@ -1715,9 +2027,9 @@
       "category": "stone",
       "shape": "cube",
       "texture": {
-        "pattern": "stone",
-        "color": "#8A8C8D",
-        "accent": "#6F7274"
+        "pattern": "andesite",
+        "color": "#888A8B",
+        "accent": "#686A6C"
       }
     },
     {
@@ -1728,9 +2040,9 @@
       "category": "stone",
       "shape": "stairs",
       "texture": {
-        "pattern": "stone",
-        "color": "#8A8C8D",
-        "accent": "#6F7274"
+        "pattern": "andesite",
+        "color": "#888A8B",
+        "accent": "#686A6C"
       }
     },
     {
@@ -1741,9 +2053,9 @@
       "category": "stone",
       "shape": "slab",
       "texture": {
-        "pattern": "stone",
-        "color": "#8A8C8D",
-        "accent": "#6F7274"
+        "pattern": "andesite",
+        "color": "#888A8B",
+        "accent": "#686A6C"
       }
     },
     {
@@ -1754,9 +2066,9 @@
       "category": "stone",
       "shape": "wall",
       "texture": {
-        "pattern": "stone",
-        "color": "#8A8C8D",
-        "accent": "#6F7274"
+        "pattern": "andesite",
+        "color": "#888A8B",
+        "accent": "#686A6C"
       }
     },
     {
@@ -1768,8 +2080,8 @@
       "shape": "cube",
       "texture": {
         "pattern": "smooth_stone",
-        "color": "#8F9394",
-        "accent": "#6D7173"
+        "color": "#8E9193",
+        "accent": "#6C7072"
       }
     },
     {
@@ -1781,8 +2093,8 @@
       "shape": "stairs",
       "texture": {
         "pattern": "smooth_stone",
-        "color": "#8F9394",
-        "accent": "#6D7173"
+        "color": "#8E9193",
+        "accent": "#6C7072"
       }
     },
     {
@@ -1794,8 +2106,8 @@
       "shape": "slab",
       "texture": {
         "pattern": "smooth_stone",
-        "color": "#8F9394",
-        "accent": "#6D7173"
+        "color": "#8E9193",
+        "accent": "#6C7072"
       }
     },
     {
@@ -1806,9 +2118,9 @@
       "category": "stone",
       "shape": "cube",
       "texture": {
-        "pattern": "cobble",
-        "color": "#D5D6DA",
-        "accent": "#9698A0"
+        "pattern": "diorite",
+        "color": "#D8D9DD",
+        "accent": "#878990"
       }
     },
     {
@@ -1819,9 +2131,9 @@
       "category": "stone",
       "shape": "stairs",
       "texture": {
-        "pattern": "cobble",
-        "color": "#D5D6DA",
-        "accent": "#9698A0"
+        "pattern": "diorite",
+        "color": "#D8D9DD",
+        "accent": "#878990"
       }
     },
     {
@@ -1832,9 +2144,9 @@
       "category": "stone",
       "shape": "slab",
       "texture": {
-        "pattern": "cobble",
-        "color": "#D5D6DA",
-        "accent": "#9698A0"
+        "pattern": "diorite",
+        "color": "#D8D9DD",
+        "accent": "#878990"
       }
     },
     {
@@ -1845,9 +2157,9 @@
       "category": "stone",
       "shape": "wall",
       "texture": {
-        "pattern": "cobble",
-        "color": "#D5D6DA",
-        "accent": "#9698A0"
+        "pattern": "diorite",
+        "color": "#D8D9DD",
+        "accent": "#878990"
       }
     },
     {
@@ -1897,9 +2209,9 @@
       "category": "stone",
       "shape": "cube",
       "texture": {
-        "pattern": "stone",
-        "color": "#9E6D5A",
-        "accent": "#784E3F"
+        "pattern": "granite",
+        "color": "#9C6B57",
+        "accent": "#6F4636"
       }
     },
     {
@@ -1910,9 +2222,9 @@
       "category": "stone",
       "shape": "stairs",
       "texture": {
-        "pattern": "stone",
-        "color": "#9E6D5A",
-        "accent": "#784E3F"
+        "pattern": "granite",
+        "color": "#9C6B57",
+        "accent": "#6F4636"
       }
     },
     {
@@ -1923,9 +2235,9 @@
       "category": "stone",
       "shape": "slab",
       "texture": {
-        "pattern": "stone",
-        "color": "#9E6D5A",
-        "accent": "#784E3F"
+        "pattern": "granite",
+        "color": "#9C6B57",
+        "accent": "#6F4636"
       }
     },
     {
@@ -1936,9 +2248,9 @@
       "category": "stone",
       "shape": "wall",
       "texture": {
-        "pattern": "stone",
-        "color": "#9E6D5A",
-        "accent": "#784E3F"
+        "pattern": "granite",
+        "color": "#9C6B57",
+        "accent": "#6F4636"
       }
     },
     {
@@ -2430,9 +2742,9 @@
       "category": "stone",
       "shape": "cube",
       "texture": {
-        "pattern": "stone",
-        "color": "#6C6D66",
-        "accent": "#52534D"
+        "pattern": "tuff",
+        "color": "#6C6D65",
+        "accent": "#4F5049"
       }
     },
     {
@@ -2443,9 +2755,9 @@
       "category": "stone",
       "shape": "stairs",
       "texture": {
-        "pattern": "stone",
-        "color": "#6C6D66",
-        "accent": "#52534D"
+        "pattern": "tuff",
+        "color": "#6C6D65",
+        "accent": "#4F5049"
       }
     },
     {
@@ -2456,9 +2768,9 @@
       "category": "stone",
       "shape": "slab",
       "texture": {
-        "pattern": "stone",
-        "color": "#6C6D66",
-        "accent": "#52534D"
+        "pattern": "tuff",
+        "color": "#6C6D65",
+        "accent": "#4F5049"
       }
     },
     {
@@ -2469,9 +2781,9 @@
       "category": "stone",
       "shape": "wall",
       "texture": {
-        "pattern": "stone",
-        "color": "#6C6D66",
-        "accent": "#52534D"
+        "pattern": "tuff",
+        "color": "#6C6D65",
+        "accent": "#4F5049"
       }
     },
     {
@@ -2482,9 +2794,360 @@
       "category": "stone",
       "shape": "cube",
       "texture": {
-        "pattern": "stone",
-        "color": "#E2E3DD",
-        "accent": "#C4C6BE"
+        "pattern": "calcite",
+        "color": "#E6E7E0",
+        "accent": "#CACBC3"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_blackstone",
+      "namePt": "Pedra Negra Polida",
+      "nameEn": "Polished Blackstone",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#342F39",
+        "accent": "#1E1A22"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_blackstone_stairs",
+      "namePt": "Escadas de Pedra Negra Polida",
+      "nameEn": "Polished Blackstone Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#342F39",
+        "accent": "#1E1A22"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_blackstone_slab",
+      "namePt": "Laje de Pedra Negra Polida",
+      "nameEn": "Polished Blackstone Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#342F39",
+        "accent": "#1E1A22"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:polished_blackstone_wall",
+      "namePt": "Muro de Pedra Negra Polida",
+      "nameEn": "Polished Blackstone Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#342F39",
+        "accent": "#1E1A22"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cracked_nether_bricks",
+      "namePt": "Tijolos do Nether Rachados",
+      "nameEn": "Cracked Nether Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#32171D",
+        "accent": "#18090C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:packed_mud",
+      "namePt": "Barro Compactado",
+      "nameEn": "Packed Mud",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "dirt",
+        "color": "#8D6A4E",
+        "accent": "#6F513A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:dripstone_block",
+      "namePt": "Bloco de Espeleotema",
+      "nameEn": "Dripstone Block",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "tuff",
+        "color": "#866B5C",
+        "accent": "#654F43"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_quartz",
+      "namePt": "Quartzo Liso",
+      "nameEn": "Smooth Quartz",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#EEE9E1",
+        "accent": "#DCD6CC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_quartz_stairs",
+      "namePt": "Escadas de Quartzo Liso",
+      "nameEn": "Smooth Quartz Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#EEE9E1",
+        "accent": "#DCD6CC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:smooth_quartz_slab",
+      "namePt": "Laje de Quartzo Liso",
+      "nameEn": "Smooth Quartz Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#EEE9E1",
+        "accent": "#DCD6CC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:end_stone",
+      "namePt": "Pedra do End",
+      "nameEn": "End Stone",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "tuff",
+        "color": "#DDDFA6",
+        "accent": "#BFC186"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:end_stone_bricks",
+      "namePt": "Tijolos de Pedra do End",
+      "nameEn": "End Stone Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#DCE0A8",
+        "accent": "#B6B982"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:end_stone_brick_stairs",
+      "namePt": "Escadas de Tijolos de Pedra do End",
+      "nameEn": "End Stone Brick Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#DCE0A8",
+        "accent": "#B6B982"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:end_stone_brick_slab",
+      "namePt": "Laje de Tijolos de Pedra do End",
+      "nameEn": "End Stone Brick Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#DCE0A8",
+        "accent": "#B6B982"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:end_stone_brick_wall",
+      "namePt": "Muro de Tijolos de Pedra do End",
+      "nameEn": "End Stone Brick Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#DCE0A8",
+        "accent": "#B6B982"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine",
+      "namePt": "Prismarinho",
+      "nameEn": "Prismarine",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#5E9B8F",
+        "accent": "#3E736A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_stairs",
+      "namePt": "Escadas de Prismarinho",
+      "nameEn": "Prismarine Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#5E9B8F",
+        "accent": "#3E736A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_slab",
+      "namePt": "Laje de Prismarinho",
+      "nameEn": "Prismarine Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#5E9B8F",
+        "accent": "#3E736A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_wall",
+      "namePt": "Muro de Prismarinho",
+      "nameEn": "Prismarine Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#5E9B8F",
+        "accent": "#3E736A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_bricks",
+      "namePt": "Tijolos de Prismarinho",
+      "nameEn": "Prismarine Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#63A599",
+        "accent": "#427A70"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_brick_stairs",
+      "namePt": "Escadas de Tijolos de Prismarinho",
+      "nameEn": "Prismarine Brick Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#63A599",
+        "accent": "#427A70"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:prismarine_brick_slab",
+      "namePt": "Laje de Tijolos de Prismarinho",
+      "nameEn": "Prismarine Brick Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "stone_bricks",
+        "color": "#63A599",
+        "accent": "#427A70"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:dark_prismarine",
+      "namePt": "Prismarinho Escuro",
+      "nameEn": "Dark Prismarine",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "deepslate_tiles",
+        "color": "#345B4D",
+        "accent": "#203E34"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:dark_prismarine_stairs",
+      "namePt": "Escadas de Prismarinho Escuro",
+      "nameEn": "Dark Prismarine Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "deepslate_tiles",
+        "color": "#345B4D",
+        "accent": "#203E34"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:dark_prismarine_slab",
+      "namePt": "Laje de Prismarinho Escuro",
+      "nameEn": "Dark Prismarine Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "deepslate_tiles",
+        "color": "#345B4D",
+        "accent": "#203E34"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:obsidian",
+      "namePt": "Obsidiana",
+      "nameEn": "Obsidian",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "tuff",
+        "color": "#1C1329",
+        "accent": "#3B2754"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:netherrack",
+      "namePt": "Netherrack",
+      "nameEn": "Netherrack",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "tuff",
+        "color": "#662828",
+        "accent": "#471818"
       }
     },
     {
@@ -2825,6 +3488,258 @@
         "pattern": "glass",
         "color": "#3996A8",
         "accent": "#6FC4D4",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:light_blue_stained_glass",
+      "namePt": "Vidro Tingido de Azul-Claro",
+      "nameEn": "Light Blue Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#6FB5E0",
+        "accent": "#A6D7F5",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:light_blue_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Azul-Claro",
+      "nameEn": "Light Blue Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#6FB5E0",
+        "accent": "#A6D7F5",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_stained_glass",
+      "namePt": "Vidro Tingido de Vermelho",
+      "nameEn": "Red Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#B03434",
+        "accent": "#DC6363",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Vermelho",
+      "nameEn": "Red Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#B03434",
+        "accent": "#DC6363",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:orange_stained_glass",
+      "namePt": "Vidro Tingido de Laranja",
+      "nameEn": "Orange Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E07F34",
+        "accent": "#F4AA66",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:orange_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Laranja",
+      "nameEn": "Orange Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E07F34",
+        "accent": "#F4AA66",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:yellow_stained_glass",
+      "namePt": "Vidro Tingido de Amarelo",
+      "nameEn": "Yellow Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E6CB48",
+        "accent": "#F7E37A",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:yellow_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Amarelo",
+      "nameEn": "Yellow Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E6CB48",
+        "accent": "#F7E37A",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:green_stained_glass",
+      "namePt": "Vidro Tingido de Verde",
+      "nameEn": "Green Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#587E36",
+        "accent": "#83AB5B",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:green_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Verde",
+      "nameEn": "Green Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#587E36",
+        "accent": "#83AB5B",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_stained_glass",
+      "namePt": "Vidro Tingido de Verde-Limão",
+      "nameEn": "Lime Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#7AC438",
+        "accent": "#A7E46C",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Verde-Limão",
+      "nameEn": "Lime Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#7AC438",
+        "accent": "#A7E46C",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_stained_glass",
+      "namePt": "Vidro Tingido de Roxo",
+      "nameEn": "Purple Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#8442B8",
+        "accent": "#B072DF",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Roxo",
+      "nameEn": "Purple Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#8442B8",
+        "accent": "#B072DF",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_stained_glass",
+      "namePt": "Vidro Tingido de Magenta",
+      "nameEn": "Magenta Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#C454B4",
+        "accent": "#E489D8",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Magenta",
+      "nameEn": "Magenta Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#C454B4",
+        "accent": "#E489D8",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_stained_glass",
+      "namePt": "Vidro Tingido de Rosa",
+      "nameEn": "Pink Stained Glass",
+      "category": "glass",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E284A6",
+        "accent": "#F5B5CC",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_stained_glass_pane",
+      "namePt": "Vidraça Tingida de Rosa",
+      "nameEn": "Pink Stained Glass Pane",
+      "category": "glass",
+      "shape": "pane",
+      "texture": {
+        "pattern": "glass",
+        "color": "#E284A6",
+        "accent": "#F5B5CC",
         "transparent": true
       }
     },
@@ -3363,6 +4278,318 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:light_blue_concrete",
+      "namePt": "Concreto Azul-Claro",
+      "nameEn": "Light Blue Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#2489C7",
+        "accent": "#4AA8D6"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:light_blue_wool",
+      "namePt": "Lã Azul-Clara",
+      "nameEn": "Light Blue Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#4AA8D6",
+        "accent": "#2489C7"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:light_blue_terracotta",
+      "namePt": "Terracota Azul-Clara",
+      "nameEn": "Light Blue Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#716C89",
+        "accent": "#2489C7"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:light_blue_carpet",
+      "namePt": "Tapete Azul-Claro",
+      "nameEn": "Light Blue Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#4AA8D6",
+        "accent": "#2489C7"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cyan_concrete",
+      "namePt": "Concreto Ciano",
+      "nameEn": "Cyan Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#157788",
+        "accent": "#168991"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cyan_wool",
+      "namePt": "Lã Ciano",
+      "nameEn": "Cyan Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#168991",
+        "accent": "#157788"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cyan_terracotta",
+      "namePt": "Terracota Ciano",
+      "nameEn": "Cyan Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#575B5B",
+        "accent": "#157788"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:cyan_carpet",
+      "namePt": "Tapete Ciano",
+      "nameEn": "Cyan Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#168991",
+        "accent": "#157788"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_concrete",
+      "namePt": "Concreto Verde-Limão",
+      "nameEn": "Lime Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#5EA918",
+        "accent": "#70B91A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_wool",
+      "namePt": "Lã Verde-Limão",
+      "nameEn": "Lime Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#70B91A",
+        "accent": "#5EA918"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_terracotta",
+      "namePt": "Terracota Verde-Limão",
+      "nameEn": "Lime Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#677534",
+        "accent": "#5EA918"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:lime_carpet",
+      "namePt": "Tapete Verde-Limão",
+      "nameEn": "Lime Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#70B91A",
+        "accent": "#5EA918"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_concrete",
+      "namePt": "Concreto Roxo",
+      "nameEn": "Purple Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#64209C",
+        "accent": "#792AAC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_wool",
+      "namePt": "Lã Roxa",
+      "nameEn": "Purple Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#792AAC",
+        "accent": "#64209C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_terracotta",
+      "namePt": "Terracota Roxa",
+      "nameEn": "Purple Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#764656",
+        "accent": "#64209C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:purple_carpet",
+      "namePt": "Tapete Roxo",
+      "nameEn": "Purple Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#792AAC",
+        "accent": "#64209C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_concrete",
+      "namePt": "Concreto Magenta",
+      "nameEn": "Magenta Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#A9309F",
+        "accent": "#BD44B3"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_wool",
+      "namePt": "Lã Magenta",
+      "nameEn": "Magenta Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#BD44B3",
+        "accent": "#A9309F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_terracotta",
+      "namePt": "Terracota Magenta",
+      "nameEn": "Magenta Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#95586C",
+        "accent": "#A9309F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:magenta_carpet",
+      "namePt": "Tapete Magenta",
+      "nameEn": "Magenta Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#BD44B3",
+        "accent": "#A9309F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_concrete",
+      "namePt": "Concreto Rosa",
+      "nameEn": "Pink Concrete",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "concrete",
+        "color": "#D5658F",
+        "accent": "#ED8DAC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_wool",
+      "namePt": "Lã Rosa",
+      "nameEn": "Pink Wool",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "wool",
+        "color": "#ED8DAC",
+        "accent": "#D5658F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_terracotta",
+      "namePt": "Terracota Rosa",
+      "nameEn": "Pink Terracotta",
+      "category": "color",
+      "shape": "cube",
+      "texture": {
+        "pattern": "terracotta",
+        "color": "#A14E4E",
+        "accent": "#D5658F"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:pink_carpet",
+      "namePt": "Tapete Rosa",
+      "nameEn": "Pink Carpet",
+      "category": "color",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "wool",
+        "color": "#ED8DAC",
+        "accent": "#D5658F"
+      }
+    },
+    {
+      "stackSize": 64,
       "category": "nature",
       "id": "minecraft:grass_block",
       "namePt": "Bloco de Grama",
@@ -3627,6 +4854,103 @@
     },
     {
       "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:mushroom_stem",
+      "namePt": "Caule de Cogumelo",
+      "nameEn": "Mushroom Stem",
+      "shape": "cube",
+      "texture": {
+        "pattern": "sand",
+        "color": "#CFC8BD",
+        "accent": "#B4ACA0"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:bone_block",
+      "namePt": "Bloco de Ossos",
+      "nameEn": "Bone Block",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#E0DCC9",
+        "accent": "#C6C1AA",
+        "topPattern": "log_top",
+        "topColor": "#D6D1BC",
+        "bottomPattern": "log_top",
+        "bottomColor": "#D6D1BC"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:white_concrete_powder",
+      "namePt": "Cimento Branco",
+      "nameEn": "White Concrete Powder",
+      "shape": "cube",
+      "texture": {
+        "pattern": "sand",
+        "color": "#E1E3E4",
+        "accent": "#CBCFD1"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:light_gray_concrete_powder",
+      "namePt": "Cimento Cinza Claro",
+      "nameEn": "Light Gray Concrete Powder",
+      "shape": "cube",
+      "texture": {
+        "pattern": "sand",
+        "color": "#9A9B96",
+        "accent": "#838480"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:moss_carpet",
+      "namePt": "Tapete de Musgo",
+      "nameEn": "Moss Carpet",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "grass_top",
+        "color": "#5A7E2F",
+        "accent": "#3F5D1E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:vine",
+      "namePt": "Trepadeira",
+      "nameEn": "Vines",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "leaves",
+        "color": "#477C2A",
+        "accent": "#2E5619",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:water",
+      "namePt": "Água",
+      "nameEn": "Water",
+      "shape": "cube",
+      "texture": {
+        "pattern": "glass",
+        "color": "#2F6CD1",
+        "accent": "#5B95EC",
+        "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
       "category": "utility",
       "id": "minecraft:lantern",
       "namePt": "Lanterna",
@@ -3867,6 +5191,279 @@
         "pattern": "bed",
         "color": "#3751A8",
         "accent": "#EDEFF0"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:iron_trapdoor",
+      "namePt": "Alçapão de Ferro",
+      "nameEn": "Iron Trapdoor",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "trapdoor",
+        "color": "#D8DBDE",
+        "accent": "#9DA2A8"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:spruce_button",
+      "namePt": "Botão de Pinheiro",
+      "nameEn": "Spruce Button",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "planks",
+        "color": "#745431",
+        "accent": "#543A1E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:oak_button",
+      "namePt": "Botão de Carvalho",
+      "nameEn": "Oak Button",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "planks",
+        "color": "#B9925A",
+        "accent": "#8F6A3A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:dark_oak_button",
+      "namePt": "Botão de Carvalho Escuro",
+      "nameEn": "Dark Oak Button",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "planks",
+        "color": "#442C17",
+        "accent": "#2C1B0D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:stone_button",
+      "namePt": "Botão de Pedra",
+      "nameEn": "Stone Button",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "stone",
+        "color": "#848484",
+        "accent": "#646464"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:polished_blackstone_button",
+      "namePt": "Botão de Pedra Negra Polida",
+      "nameEn": "Polished Blackstone Button",
+      "shape": "carpet",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#342F39",
+        "accent": "#1E1A22"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:spruce_sign",
+      "namePt": "Placa de Pinheiro",
+      "nameEn": "Spruce Sign",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "planks",
+        "color": "#745431",
+        "accent": "#543A1E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:oak_sign",
+      "namePt": "Placa de Carvalho",
+      "nameEn": "Oak Sign",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "planks",
+        "color": "#B9925A",
+        "accent": "#8F6A3A"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:dark_oak_sign",
+      "namePt": "Placa de Carvalho Escuro",
+      "nameEn": "Dark Oak Sign",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "planks",
+        "color": "#442C17",
+        "accent": "#2C1B0D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:lectern",
+      "namePt": "Atril",
+      "nameEn": "Lectern",
+      "shape": "cube",
+      "texture": {
+        "pattern": "planks",
+        "color": "#B58D54",
+        "accent": "#7D5C31"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:anvil",
+      "namePt": "Bigorna",
+      "nameEn": "Anvil",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#45474B",
+        "accent": "#292B2E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:cauldron",
+      "namePt": "Caldeirão",
+      "nameEn": "Cauldron",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#484A4E",
+        "accent": "#2C2E32"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:composter",
+      "namePt": "Composteira",
+      "nameEn": "Composter",
+      "shape": "cube",
+      "texture": {
+        "pattern": "barrel",
+        "color": "#8C6438",
+        "accent": "#5E4122"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:bell",
+      "namePt": "Sino",
+      "nameEn": "Bell",
+      "shape": "lantern",
+      "texture": {
+        "pattern": "lantern",
+        "color": "#E8C547",
+        "accent": "#6B5232"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:iron_block",
+      "namePt": "Bloco de Ferro",
+      "nameEn": "Block of Iron",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#DCE0E3",
+        "accent": "#B4BAC0"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:gold_block",
+      "namePt": "Bloco de Ouro",
+      "nameEn": "Block of Gold",
+      "shape": "cube",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#F6D143",
+        "accent": "#C99B20"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:blast_furnace",
+      "namePt": "Alto-Forno",
+      "nameEn": "Blast Furnace",
+      "shape": "cube",
+      "texture": {
+        "pattern": "furnace",
+        "color": "#646669",
+        "accent": "#292B2E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:smoker",
+      "namePt": "Defumador",
+      "nameEn": "Smoker",
+      "shape": "cube",
+      "texture": {
+        "pattern": "furnace",
+        "color": "#6C5D4C",
+        "accent": "#362D24"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:stonecutter",
+      "namePt": "Cortador de Pedras",
+      "nameEn": "Stonecutter",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#87898B",
+        "accent": "#555759"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:grindstone",
+      "namePt": "Rebolo",
+      "nameEn": "Grindstone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "smooth_stone",
+        "color": "#8C8E90",
+        "accent": "#6B4E2E"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "utility",
+      "id": "minecraft:loom",
+      "namePt": "Tear",
+      "nameEn": "Loom",
+      "shape": "cube",
+      "texture": {
+        "pattern": "crafting",
+        "color": "#B08A58",
+        "accent": "#6E512E"
       }
     }
   ]

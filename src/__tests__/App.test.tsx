@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { gzipSync } from 'fflate';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { clearMemoryLocalBuildsForTest } from '../data/localBuilds';
+import { encodeNbt, type NbtTag } from '../data/nbt';
 import { useBuildStore } from '../state/useBuildStore';
 import type { Blueprint, BuildIndex } from '../types/blueprint';
 
@@ -45,6 +48,7 @@ const BP_DATA: Blueprint = {
 describe('App catalog refresh & JSON URL caching (Issues #2 & #6)', () => {
   beforeEach(() => {
     localStorage.clear();
+    clearMemoryLocalBuildsForTest();
     window.location.hash = '#/build/cottage';
     useBuildStore.getState().resetStore();
   });
@@ -93,6 +97,59 @@ describe('App catalog refresh & JSON URL caching (Issues #2 & #6)', () => {
     expect(useBuildStore.getState().viewMode).toBe('2d');
     expect(useBuildStore.getState().editMode).toBe(true);
     expect(useBuildStore.getState().highlightedBlockId).toBe('minecraft:cobblestone');
+
+    vi.unstubAllGlobals();
+  });
+
+  it('imports a .nbt schematic from the library screen and opens it directly in the viewer', async () => {
+    window.location.hash = '';
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => INDEX_DATA,
+    })) as unknown as typeof fetch;
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await waitFor(() => expect(screen.getByText('Casa Teste')).toBeInTheDocument());
+
+    const nbtTag: NbtTag = {
+      type: 'compound',
+      value: {
+        size: { type: 'list', itemType: 'int', value: [2, 2, 2] },
+        palette: {
+          type: 'list',
+          itemType: 'compound',
+          value: [
+            { Name: { type: 'string', value: 'minecraft:clay' } },
+            { Name: { type: 'string', value: 'minecraft:red_mushroom_block' } },
+          ],
+        },
+        blocks: {
+          type: 'list',
+          itemType: 'compound',
+          value: [
+            { pos: { type: 'list', itemType: 'int', value: [0, 0, 0] }, state: { type: 'int', value: 0 } },
+            { pos: { type: 'list', itemType: 'int', value: [1, 1, 1] }, state: { type: 'int', value: 1 } },
+          ],
+        },
+      },
+    };
+    const gz = gzipSync(encodeNbt('', nbtTag));
+    const file = new File([gz], 'castelo_exato.nbt', { type: 'application/octet-stream' });
+    // jsdom File.prototype.arrayBuffer polyfill safety
+    if (typeof file.arrayBuffer !== 'function') {
+      Object.defineProperty(file, 'arrayBuffer', {
+        value: async () => gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.byteLength),
+      });
+    }
+
+    const input = screen.getByLabelText(/Importar arquivo schematic/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => expect(screen.getByText('Castelo Exato')).toBeInTheDocument());
+    expect(useBuildStore.getState().blueprint?.slug).toBe('local-castelo-exato');
+    expect(useBuildStore.getState().voxels.size).toBe(2);
 
     vi.unstubAllGlobals();
   });

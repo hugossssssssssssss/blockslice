@@ -176,8 +176,79 @@ export function generateFacePixels(blockDef: BlockDef, face: FaceKey): Uint8Clam
     case 'stripped_log': {
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 16; x++) {
-          const stripe = x % 2 === 0 ? 5 : -5;
-          setPx(x, y, shadeRgb(color, stripe + (rand() - 0.5) * 10));
+          const grain = (x % 3 === 0 ? 4 : x % 3 === 1 ? -2 : -4) + ((y + x * 3) % 5 === 0 ? 3 : 0);
+          setPx(x, y, shadeRgb(color, grain + (rand() - 0.5) * 8));
+        }
+      }
+      break;
+    }
+
+    case 'diorite': {
+      // Authentic Minecraft speckled white-gray diorite (no cobblestone grid!)
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          let c = shadeRgb(color, (rand() - 0.5) * 14);
+          if (r < 0.16) c = shadeRgb(accent, (rand() - 0.5) * 20);
+          else if (r < 0.30) c = mixRgb(color, accent, 0.55);
+          else if (r > 0.80) c = shadeRgb(color, 18);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'calcite': {
+      // Bright warm white calcite with subtle pale marble veins
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const wave = Math.sin((x + y * 0.7) * 0.55) + Math.cos((x * 0.6 - y) * 0.45);
+          const isVein = Math.abs(wave) < 0.35;
+          const c = isVein
+            ? shadeRgb(accent, (rand() - 0.5) * 8)
+            : shadeRgb(color, (rand() - 0.5) * 10);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'granite': {
+      // Pinkish-terracotta granite with light quartz & dark flecks
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          let c = shadeRgb(color, (rand() - 0.5) * 16);
+          if (r < 0.16) c = shadeRgb(accent, (rand() - 0.5) * 14);
+          else if (r > 0.86) c = shadeRgb(color, 28);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'andesite':
+    case 'tuff': {
+      // Organic speckled stone with fine subtle clusters
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = rand();
+          const cluster = ((x >> 1) * 7 + (y >> 1) * 13) % 5 === 0 ? -7 : 0;
+          let c = shadeRgb(color, cluster + (rand() - 0.5) * 16);
+          if (r < 0.18) c = mixRgb(c, accent, 0.65);
+          else if (r > 0.86) c = shadeRgb(c, 14);
+          setPx(x, y, c);
+        }
+      }
+      break;
+    }
+
+    case 'clay': {
+      // Soft smooth cool blue-gray Minecraft clay
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const streak = ((x + y * 2) % 6 === 0 ? 5 : 0) - ((x * 3 + y) % 7 === 0 ? 5 : 0);
+          setPx(x, y, shadeRgb(color, streak + (rand() - 0.5) * 9));
         }
       }
       break;

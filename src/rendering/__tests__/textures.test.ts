@@ -71,4 +71,15 @@ describe('procedural 16x16 texture engine', () => {
     expect(getBlockDef('minecraft:polished_diorite_stairs').shape).toBe('stairs');
     expect(getBlockDef('minecraft:smooth_sandstone').isFallback).toBeFalsy();
   });
+
+  it('uses authentic mineral textures for diorite/clay/calcite and includes common schematic blocks', () => {
+    expect(getBlockDef('minecraft:diorite').texture.pattern).toBe('diorite');
+    expect(getBlockDef('minecraft:clay').texture.pattern).toBe('clay');
+    expect(getBlockDef('minecraft:calcite').texture.pattern).toBe('calcite');
+    expect(getBlockDef('minecraft:stripped_spruce_wood').isFallback).toBeFalsy();
+    expect(getBlockDef('minecraft:bone_block').isFallback).toBeFalsy();
+    expect(getBlockDef('minecraft:mushroom_stem').isFallback).toBeFalsy();
+    expect(getBlockDef('minecraft:cyan_terracotta').isFallback).toBeFalsy();
+    expect(getBlockDef('minecraft:spruce_button').isFallback).toBeFalsy();
+  });
 });

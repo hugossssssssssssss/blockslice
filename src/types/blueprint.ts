@@ -60,6 +60,12 @@ export type TexturePattern =
   | 'bed'
   | 'mushroom_red'
   | 'wart'
+  | 'diorite'
+  | 'calcite'
+  | 'granite'
+  | 'andesite'
+  | 'tuff'
+  | 'clay'
   | 'unknown';
 
 export interface BlockTextureSpec {
@@ -126,6 +132,7 @@ export interface BuildSummary {
   layerCount: number;
   referenceImages: string[];
   summary?: string;
+  isLocal?: boolean;
 }
 
 export interface BuildIndex {

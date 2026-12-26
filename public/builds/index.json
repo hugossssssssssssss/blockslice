@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T00:48:37.925Z",
+  "updatedAt": "2026-12-26T01:06:16.453Z",
   "builds": [
     {
       "id": "maroon-fort",
       "slug": "maroon-fort",
       "title": "Maroon Fort — Castelo Carmesim",
-      "version": 2,
+      "version": 3,
       "createdAt": "2026-12-26T00:27:20.617Z",
-      "updatedAt": "2026-12-26T00:48:37.925Z",
+      "updatedAt": "2026-12-26T01:06:16.453Z",
       "dimensions": {
         "x": 45,
         "y": 82,
         "z": 31
       },
-      "totalBlocks": 14252,
+      "totalBlocks": 11895,
       "layerCount": 82,
       "referenceImages": [
         "builds/images/maroon-fort-1.webp"
       ],
-      "summary": "Reconstrução fiel em escala 1:1 (45×82×31) do Maroon Fort: torre central em pedra clara com quinas e tijolos expostos, roda de madeira no campanário, parede Tudor 15×14, telhados côncavos bordô/carmesim, sacadas em pedra e 3 chaminés."
+      "summary": "Maroon Fort (45×82×31) reconstruído estritamente com os blocos das 3 paletas da referência: argila, diorito, andesito, pedra, calcita, pinheiro descascado, tijolos do Nether, fungo do Nether e cogumelo vermelho."
     },
     {
       "id": "medieval-cottage",
