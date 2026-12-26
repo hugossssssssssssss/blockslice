@@ -1,7 +1,29 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T12:47:27.548Z",
+  "updatedAt": "2026-12-26T13:09:17.922Z",
   "builds": [
+    {
+      "id": "mega-creeper-farm",
+      "slug": "mega-creeper-farm",
+      "title": "Mega Farm de Creeper (2000+/h)",
+      "version": 1,
+      "createdAt": "2026-12-26T13:09:17.922Z",
+      "updatedAt": "2026-12-26T13:09:17.922Z",
+      "dimensions": {
+        "x": 35,
+        "y": 44,
+        "z": 35
+      },
+      "totalBlocks": 25322,
+      "layerCount": 44,
+      "referenceImages": [
+        "builds/images/mega-creeper-farm-1.webp",
+        "builds/images/mega-creeper-farm-2.webp",
+        "builds/images/mega-creeper-farm-3.webp",
+        "builds/images/mega-creeper-farm-4.webp"
+      ],
+      "summary": "Mega farm circular de Creepers do Zediaph em escala 1:1 (12 andares de spawn, 35×35 de diâmetro): isca com 4 Golens de Neve por andar em gaiola central, 4 fossos com alçapões, funil de água sobre 9 portões abertos, câmara de abate 3×3 com fogueiras/funis/baús e teto anti-spawn."
+    },
     {
       "id": "witchs-reach",
       "slug": "witchs-reach",
