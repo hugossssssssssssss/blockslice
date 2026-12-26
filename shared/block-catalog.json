@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "blockCount": 260,
+  "blockCount": 279,
   "blocks": [
     {
       "stackSize": 64,
@@ -1129,6 +1129,131 @@
     },
     {
       "stackSize": 64,
+      "id": "minecraft:crimson_planks",
+      "namePt": "Tábuas de Carmesim",
+      "nameEn": "Crimson Planks",
+      "category": "wood",
+      "shape": "cube",
+      "texture": {
+        "pattern": "planks",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_stem",
+      "namePt": "Caule Carmesim",
+      "nameEn": "Crimson Stem",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "log_side",
+        "color": "#682438",
+        "accent": "#461525",
+        "topPattern": "log_top",
+        "topColor": "#7B344D",
+        "bottomPattern": "log_top",
+        "bottomColor": "#7B344D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:stripped_crimson_stem",
+      "namePt": "Caule Carmesim Descascado",
+      "nameEn": "Stripped Crimson Stem",
+      "category": "wood",
+      "shape": "pillar",
+      "texture": {
+        "pattern": "stripped_log",
+        "color": "#863858",
+        "accent": "#542038",
+        "topPattern": "log_top",
+        "topColor": "#7B344D",
+        "bottomPattern": "log_top",
+        "bottomColor": "#7B344D"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_stairs",
+      "namePt": "Escadas de Carmesim",
+      "nameEn": "Crimson Stairs",
+      "category": "wood",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "planks",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_slab",
+      "namePt": "Laje de Carmesim",
+      "nameEn": "Crimson Slab",
+      "category": "wood",
+      "shape": "slab",
+      "texture": {
+        "pattern": "planks",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_fence",
+      "namePt": "Cerca de Carmesim",
+      "nameEn": "Crimson Fence",
+      "category": "wood",
+      "shape": "fence",
+      "texture": {
+        "pattern": "planks",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_fence_gate",
+      "namePt": "Portão de Carmesim",
+      "nameEn": "Crimson Fence Gate",
+      "category": "wood",
+      "shape": "fence_gate",
+      "texture": {
+        "pattern": "planks",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_door",
+      "namePt": "Porta de Carmesim",
+      "nameEn": "Crimson Door",
+      "category": "wood",
+      "shape": "door",
+      "texture": {
+        "pattern": "door",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:crimson_trapdoor",
+      "namePt": "Alçapão de Carmesim",
+      "nameEn": "Crimson Trapdoor",
+      "category": "wood",
+      "shape": "trapdoor",
+      "texture": {
+        "pattern": "trapdoor",
+        "color": "#763651",
+        "accent": "#542038"
+      }
+    },
+    {
+      "stackSize": 64,
       "id": "minecraft:cobblestone",
       "namePt": "Pedregulho",
       "nameEn": "Cobblestone",
@@ -2074,6 +2199,110 @@
         "pattern": "deepslate_bricks",
         "color": "#342E38",
         "accent": "#1D1821"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:nether_bricks",
+      "namePt": "Tijolos do Nether",
+      "nameEn": "Nether Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#3B1E24",
+        "accent": "#200F13"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:nether_brick_stairs",
+      "namePt": "Escadas de Tijolos do Nether",
+      "nameEn": "Nether Brick Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#3B1E24",
+        "accent": "#200F13"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:nether_brick_slab",
+      "namePt": "Laje de Tijolos do Nether",
+      "nameEn": "Nether Brick Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#3B1E24",
+        "accent": "#200F13"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:nether_brick_wall",
+      "namePt": "Muro de Tijolos do Nether",
+      "nameEn": "Nether Brick Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#3B1E24",
+        "accent": "#200F13"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_nether_bricks",
+      "namePt": "Tijolos Vermelhos do Nether",
+      "nameEn": "Red Nether Bricks",
+      "category": "stone",
+      "shape": "cube",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#631218",
+        "accent": "#3B080C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_nether_brick_stairs",
+      "namePt": "Escadas de Tijolos Vermelhos do Nether",
+      "nameEn": "Red Nether Brick Stairs",
+      "category": "stone",
+      "shape": "stairs",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#631218",
+        "accent": "#3B080C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_nether_brick_slab",
+      "namePt": "Laje de Tijolos Vermelhos do Nether",
+      "nameEn": "Red Nether Brick Slab",
+      "category": "stone",
+      "shape": "slab",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#631218",
+        "accent": "#3B080C"
+      }
+    },
+    {
+      "stackSize": 64,
+      "id": "minecraft:red_nether_brick_wall",
+      "namePt": "Muro de Tijolos Vermelhos do Nether",
+      "nameEn": "Red Nether Brick Wall",
+      "category": "stone",
+      "shape": "wall",
+      "texture": {
+        "pattern": "deepslate_bricks",
+        "color": "#631218",
+        "accent": "#3B080C"
       }
     },
     {
@@ -3251,6 +3480,32 @@
         "color": "#A52430",
         "accent": "#2F5E2B",
         "transparent": true
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:nether_wart_block",
+      "namePt": "Bloco de Fungo do Nether",
+      "nameEn": "Nether Wart Block",
+      "shape": "cube",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#8A1216",
+        "accent": "#5A080B"
+      }
+    },
+    {
+      "stackSize": 64,
+      "category": "nature",
+      "id": "minecraft:red_mushroom_block",
+      "namePt": "Bloco de Cogumelo Vermelho",
+      "nameEn": "Red Mushroom Block",
+      "shape": "cube",
+      "texture": {
+        "pattern": "cobble",
+        "color": "#CC2525",
+        "accent": "#EFEFEF"
       }
     },
     {

@@ -1,7 +1,26 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T23:16:03.046Z",
+  "updatedAt": "2026-12-26T00:27:20.617Z",
   "builds": [
+    {
+      "id": "maroon-fort",
+      "slug": "maroon-fort",
+      "title": "Maroon Fort — Castelo Carmesim",
+      "version": 1,
+      "createdAt": "2026-12-26T00:27:20.617Z",
+      "updatedAt": "2026-12-26T00:27:20.617Z",
+      "dimensions": {
+        "x": 25,
+        "y": 40,
+        "z": 19
+      },
+      "totalBlocks": 3837,
+      "layerCount": 40,
+      "referenceImages": [
+        "builds/images/maroon-fort-1.webp"
+      ],
+      "summary": "Castelo medieval em 40 camadas com torre central de pedra clara, janelas em arco, ala Tudor enxaimel, telhados íngremes em degradê bordô/carmesim e 3 chaminés."
+    },
     {
       "id": "medieval-cottage",
       "slug": "medieval-cottage",

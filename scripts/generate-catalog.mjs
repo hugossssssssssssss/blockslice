@@ -177,6 +177,23 @@ const WOODS = [
     strippedPt: 'Bloco de Bambu Descascado',
     strippedEn: 'Stripped Block of Bamboo',
   },
+  {
+    key: 'crimson',
+    pt: 'Carmesim',
+    en: 'Crimson',
+    plank: '#763651',
+    plankAccent: '#542038',
+    bark: '#682438',
+    barkAccent: '#461525',
+    logTop: '#7B344D',
+    stripped: '#863858',
+    logId: 'crimson_stem',
+    strippedId: 'stripped_crimson_stem',
+    logPt: 'Caule Carmesim',
+    logEn: 'Crimson Stem',
+    strippedPt: 'Caule Carmesim Descascado',
+    strippedEn: 'Stripped Crimson Stem',
+  },
 ];
 
 for (const w of WOODS) {
@@ -513,6 +530,30 @@ const STONE_FAMILIES = [
     variants: ['stairs', 'slab', 'wall'],
   },
   {
+    id: 'nether_bricks',
+    stem: 'nether_brick',
+    pt: 'Tijolos do Nether',
+    ptOf: 'de Tijolos do Nether',
+    en: 'Nether Bricks',
+    enSingular: 'Nether Brick',
+    pattern: 'deepslate_bricks',
+    color: '#3B1E24',
+    accent: '#200F13',
+    variants: ['stairs', 'slab', 'wall'],
+  },
+  {
+    id: 'red_nether_bricks',
+    stem: 'red_nether_brick',
+    pt: 'Tijolos Vermelhos do Nether',
+    ptOf: 'de Tijolos Vermelhos do Nether',
+    en: 'Red Nether Bricks',
+    enSingular: 'Red Nether Brick',
+    pattern: 'deepslate_bricks',
+    color: '#631218',
+    accent: '#3B080C',
+    variants: ['stairs', 'slab', 'wall'],
+  },
+  {
     id: 'tuff',
     stem: 'tuff',
     pt: 'Tufo',
@@ -773,6 +814,8 @@ const NATURE_BLOCKS = [
   { id: 'minecraft:dandelion', namePt: 'Dente-de-Leão', nameEn: 'Dandelion', shape: 'cross', texture: { pattern: 'flower', color: '#F2D030', accent: '#3F7A28', transparent: true } },
   { id: 'minecraft:fern', namePt: 'Samambaia', nameEn: 'Fern', shape: 'cross', texture: { pattern: 'flower', color: '#4B8230', accent: '#2D591B', transparent: true } },
   { id: 'minecraft:sweet_berry_bush', namePt: 'Arbusto de Bagas Doces', nameEn: 'Sweet Berry Bush', shape: 'cross', texture: { pattern: 'flower', color: '#A52430', accent: '#2F5E2B', transparent: true } },
+  { id: 'minecraft:nether_wart_block', namePt: 'Bloco de Fungo do Nether', nameEn: 'Nether Wart Block', shape: 'cube', texture: { pattern: 'cobble', color: '#8A1216', accent: '#5A080B' } },
+  { id: 'minecraft:red_mushroom_block', namePt: 'Bloco de Cogumelo Vermelho', nameEn: 'Red Mushroom Block', shape: 'cube', texture: { pattern: 'cobble', color: '#CC2525', accent: '#EFEFEF' } },
 ];
 
 for (const n of NATURE_BLOCKS) {
