@@ -86,7 +86,12 @@ export function LibraryScreen({
               <Layers className="h-5 w-5 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white">BlockSlice</h1>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-base font-bold tracking-tight text-white">BlockSlice</h1>
+                <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                  v1.5
+                </span>
+              </div>
               <p className="text-[11px] text-slate-400">Construções Minecraft por camada</p>
             </div>
           </div>

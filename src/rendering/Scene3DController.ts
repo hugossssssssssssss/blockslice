@@ -100,19 +100,17 @@ export class Scene3DController {
     const h = Math.max(container.clientHeight, 1);
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, w / h, 0.2, 800);
 
-    // Direct single-pass MSAA WebGL rendering (zero post-processing lag on mobile)
+    // Ultra-fast mobile WebGL renderer: baked sun shadows + face culling (0 real-time shadowMap stalls!)
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setSize(w, h);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.06;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.enabled = false;
 
     const canvas = this.renderer.domElement;
     canvas.style.display = 'block';
@@ -171,11 +169,7 @@ export class Scene3DController {
     this.scene.add(this.hemiLight);
 
     this.keyLight = new THREE.DirectionalLight('#fff6e6', 1.85);
-    this.keyLight.castShadow = true;
-    this.keyLight.shadow.mapSize.set(1024, 1024);
-    this.keyLight.shadow.normalBias = 0.05;
-    this.keyLight.shadow.bias = -0.0006;
-    this.keyLight.shadow.radius = 1.8;
+    this.keyLight.castShadow = false;
     this.scene.add(this.keyLight.target);
     this.scene.add(this.keyLight);
 
@@ -196,8 +190,8 @@ export class Scene3DController {
     this.controls.dampingFactor = 0.12;
     this.controls.screenSpacePanning = true;
     this.controls.rotateSpeed = 0.85;
-    this.controls.zoomSpeed = 1.35;
-    this.controls.panSpeed = 0.9;
+    this.controls.zoomSpeed = 1.4;
+    this.controls.panSpeed = 0.5;
     this.controls.minPolarAngle = 0.08;
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 6;
@@ -221,6 +215,8 @@ export class Scene3DController {
     canvas.addEventListener('pointermove', this.handlePointerMove);
     canvas.addEventListener('pointerup', this.handlePointerUp);
     canvas.addEventListener('pointercancel', this.handlePointerCancel);
+    window.addEventListener('pointerup', this.handleGlobalPointerEnd);
+    window.addEventListener('pointercancel', this.handleGlobalPointerEnd);
     canvas.addEventListener('wheel', this.wakeRender, { passive: true });
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -356,14 +352,15 @@ export class Scene3DController {
   private getVariantMaterial(
     blockId: string,
     variant: MaterialVariant,
+    useVertexColors = false,
   ): THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[] {
-    if (variant === 'normal') return this.textures.getThreeMaterial(blockId);
+    if (variant === 'normal') return this.textures.getThreeMaterial(blockId, useVertexColors);
 
-    const key = `${blockId}:${variant}`;
+    const key = `${blockId}:${variant}:${useVertexColors ? 'vc' : 'std'}`;
     const cached = this.variantCache.get(key);
     if (cached) return cached;
 
-    const base = this.textures.getThreeMaterial(blockId);
+    const base = this.textures.getThreeMaterial(blockId, useVertexColors);
     const result = Array.isArray(base)
       ? base.map((m) => this.styleVariantClone(m, variant))
       : this.styleVariantClone(base, variant);
@@ -640,9 +637,6 @@ export class Scene3DController {
 
     this.keyLight.color.set(atmo.sunColor);
     this.keyLight.intensity = atmo.sunIntensity;
-    this.keyLight.castShadow = atmo.shadowEnabled;
-    this.keyLight.shadow.intensity = atmo.shadowIntensity;
-    this.renderer.shadowMap.enabled = atmo.shadowEnabled;
     this.updateShadowFrustum();
 
     this.fillLight.color.set(atmo.fillColor);
@@ -681,6 +675,8 @@ export class Scene3DController {
     group.traverse((child) => {
       if ((child as THREE.InstancedMesh).isInstancedMesh) {
         (child as THREE.InstancedMesh).dispose();
+      } else if ((child as THREE.Mesh).isMesh && child.userData?.ownsGeometry) {
+        (child as THREE.Mesh).geometry.dispose();
       }
     });
   }
@@ -802,8 +798,11 @@ export class Scene3DController {
             : blockId === this.highlightedBlockId
               ? 'highlighted'
               : 'dimmed';
-          mesh.castShadow = Boolean(mesh.userData.castsShadowBase);
-          mesh.material = this.getVariantMaterial(blockId, variant);
+          mesh.material = this.getVariantMaterial(
+            blockId,
+            variant,
+            Boolean(mesh.userData.usesVertexColors),
+          );
         });
       }
     }
@@ -818,7 +817,6 @@ export class Scene3DController {
       if (!group.visible) continue;
 
       const isActiveLayer = mode === 'active';
-      const allowCast = mode !== 'ghost';
 
       group.traverse((child) => {
         if (!(child as THREE.Mesh).isMesh) return;
@@ -835,8 +833,11 @@ export class Scene3DController {
           variant = blockId === this.highlightedBlockId ? 'highlighted' : 'dimmed';
         }
 
-        mesh.castShadow = allowCast && Boolean(mesh.userData.castsShadowBase);
-        mesh.material = this.getVariantMaterial(blockId, variant);
+        mesh.material = this.getVariantMaterial(
+          blockId,
+          variant,
+          Boolean(mesh.userData.usesVertexColors),
+        );
       });
     }
   }
@@ -877,6 +878,10 @@ export class Scene3DController {
   private handlePointerCancel = (e: PointerEvent) => {
     this.activePointers.delete(e.pointerId);
     this.pointerDownPos = null;
+  };
+
+  private handleGlobalPointerEnd = (e: PointerEvent) => {
+    this.activePointers.delete(e.pointerId);
   };
 
   private handlePointerUp = (e: PointerEvent) => {
@@ -920,6 +925,17 @@ export class Scene3DController {
         key = h.object.userData.voxelKeys[h.instanceId] as string;
         break;
       }
+      if (
+        typeof h.faceIndex === 'number' &&
+        Array.isArray(h.object.userData?.faceVoxelKeys)
+      ) {
+        const quadIdx = Math.floor(h.faceIndex / 2);
+        const fk = h.object.userData.faceVoxelKeys[quadIdx];
+        if (typeof fk === 'string') {
+          key = fk;
+          break;
+        }
+      }
     }
 
     const now = performance.now();
@@ -949,6 +965,8 @@ export class Scene3DController {
     canvas.removeEventListener('pointermove', this.handlePointerMove);
     canvas.removeEventListener('pointerup', this.handlePointerUp);
     canvas.removeEventListener('pointercancel', this.handlePointerCancel);
+    window.removeEventListener('pointerup', this.handleGlobalPointerEnd);
+    window.removeEventListener('pointercancel', this.handleGlobalPointerEnd);
     canvas.removeEventListener('wheel', this.wakeRender);
     this.controls.dispose();
 

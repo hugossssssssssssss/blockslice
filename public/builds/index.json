@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T02:56:37.592Z",
+  "updatedAt": "2026-12-26T11:55:06.214Z",
   "builds": [
     {
       "id": "wraithveil-estate",
       "slug": "wraithveil-estate",
       "title": "Wraithveil Estate — Mansão Gótica",
-      "version": 3,
+      "version": 5,
       "createdAt": "2026-12-26T02:05:53.053Z",
-      "updatedAt": "2026-12-26T02:56:37.592Z",
+      "updatedAt": "2026-12-26T11:55:06.214Z",
       "dimensions": {
-        "x": 47,
-        "y": 50,
+        "x": 49,
+        "y": 52,
         "z": 29
       },
-      "totalBlocks": 6013,
-      "layerCount": 50,
+      "totalBlocks": 5808,
+      "layerCount": 52,
       "referenceImages": [
         "builds/images/wraithveil-estate-1.webp"
       ],
-      "summary": "Mansão gótica sombria em 50 camadas (47×50×29) com cena crepuscular roxa, sombras reais e brilho mágico: telhados curvos de ardósia profunda com 4 pontas enroladas, chaminé esculpida com correntes, fumaça violeta e janelas luminosas."
+      "summary": "Mansão gótica sombria calibrada pelo Otimizador Paramétrico por Zonas + Perspectiva Real: base compacta, chaminé esguia 3×3 com fumaça em S, telhado central imponente curvo com 4 pontas enroladas e janelas roxas luminosas."
     },
     {
       "id": "maroon-fort",

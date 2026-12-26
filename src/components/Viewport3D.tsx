@@ -122,8 +122,8 @@ export function Viewport3D({ onVoxelTap }: Viewport3DProps) {
     <div className="relative h-full w-full touch-none select-none overflow-hidden bg-[#0B0E14]">
       <div ref={containerRef} className="h-full w-full touch-none select-none" data-testid="viewport-3d" />
 
-      {/* Single ultra-compact floating HUD pill */}
-      <div className="pointer-events-auto absolute bottom-[calc(70px+env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/12 bg-[#111622]/82 p-1 shadow-lg backdrop-blur-md">
+      {/* Single ultra-compact floating HUD pill (no backdrop-blur over WebGL for silky mobile FPS) */}
+      <div className="pointer-events-auto absolute bottom-[calc(70px+env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#111622]/94 p-1 shadow-lg">
         <button
           type="button"
           aria-label={`Modo de visualização: ${activeSlice.label}`}

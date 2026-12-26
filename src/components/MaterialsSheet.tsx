@@ -138,7 +138,7 @@ export function MaterialsSheet({
   return (
     <section
       aria-label="Lista de materiais"
-      className={`safe-pb fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-3xl border-t border-slate-700/70 bg-[#131822]/98 shadow-2xl backdrop-blur-xl transition-[height] duration-200 ease-out ${heightClass}`}
+      className={`safe-pb fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-3xl border-t border-slate-700/70 bg-[#131822]/98 shadow-2xl transition-[height] duration-200 ease-out ${heightClass}`}
     >
       {/* Drag Handle & Summary Header */}
       <div

@@ -808,6 +808,7 @@ export class TextureLibrary {
   private faceCanvases = new Map<string, HTMLCanvasElement>();
   private threeTextures = new Map<string, THREE.CanvasTexture>();
   private threeMaterials = new Map<string, THREE.MeshLambertMaterial[]>();
+  private vertexColorMaterials = new Map<string, THREE.MeshLambertMaterial>();
   private swatchUrls = new Map<string, string>();
   private emissiveBoost = 0.85;
 
@@ -862,14 +863,27 @@ export class TextureLibrary {
         this.applyEmissiveToMaterial(blockId, m);
       }
     }
+    for (const [blockId, mat] of this.vertexColorMaterials.entries()) {
+      this.applyEmissiveToMaterial(blockId, mat);
+    }
   }
 
-  getThreeMaterial(blockId: string): THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[] {
+  getThreeMaterial(
+    blockId: string,
+    useVertexColors = false,
+  ): THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[] {
     const set = this.getThreeMaterialSet(blockId);
-    // Single material cuts WebGL draw calls by 6x on BoxGeometry (no 6-group material split!)
     const first = set[0];
     if (set[2] === first && set[3] === first) {
-      return first;
+      if (!useVertexColors) return first;
+      let vcMat = this.vertexColorMaterials.get(blockId);
+      if (!vcMat) {
+        vcMat = first.clone();
+        vcMat.vertexColors = true;
+        vcMat.needsUpdate = true;
+        this.vertexColorMaterials.set(blockId, vcMat);
+      }
+      return vcMat;
     }
     return set;
   }
@@ -952,8 +966,15 @@ export class TextureLibrary {
         }
       }
     }
+    for (const m of this.vertexColorMaterials.values()) {
+      if (!disposed.has(m)) {
+        disposed.add(m);
+        m.dispose();
+      }
+    }
     this.threeTextures.clear();
     this.threeMaterials.clear();
+    this.vertexColorMaterials.clear();
     this.faceCanvases.clear();
     this.swatchUrls.clear();
   }

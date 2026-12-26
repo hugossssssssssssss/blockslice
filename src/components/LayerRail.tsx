@@ -20,7 +20,7 @@ export function LayerRail() {
 
   return (
     <div
-      className="pointer-events-auto absolute right-2.5 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-700/60 bg-[#131822]/92 p-1.5 shadow-xl backdrop-blur-md"
+      className="pointer-events-auto absolute right-2.5 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-700/70 bg-[#131822]/95 p-1.5 shadow-xl"
       style={{ touchAction: 'none' }}
     >
       <div className="px-1 text-center">

@@ -122,10 +122,10 @@ export function BuildViewerScreen({ onBack }: BuildViewerScreenProps) {
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0B0E14] text-slate-100">
       {/* Slim Single-Row Top Bar (expands secondary controls only in 2D or Edit mode) */}
       <header
-        className={`safe-pt z-20 border-b px-2.5 pb-1.5 pt-1.5 backdrop-blur-md transition-colors ${
+        className={`safe-pt z-20 border-b px-2.5 pb-1.5 pt-1.5 transition-colors ${
           editMode
-            ? 'border-amber-500/40 bg-amber-950/55'
-            : 'border-white/8 bg-[#111622]/85'
+            ? 'border-amber-500/40 bg-amber-950/92'
+            : 'border-white/10 bg-[#111622]/96'
         }`}
       >
         <div className="flex items-center justify-between gap-1.5">

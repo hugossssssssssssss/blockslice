@@ -227,10 +227,10 @@ describe('shapes3d geometry and layer visibility', () => {
     expect(recessedAo).toBeLessThanOrEqual(0.78);
   });
 
-  it('collapses whole multi-layer builds into 1 InstancedMesh per blockId with single material and interior culling', () => {
+  it('builds face-culled single-mesh geometry for opaque cubes eliminating all interior faces', () => {
     const textures = new TextureLibrary();
     const voxels = new Map<string, ResolvedVoxel>();
-    // Solid 3x3x3 cobblestone cube: center (1,1,1) is completely surrounded -> culled (26 visible)
+    // Solid 3x3x3 cobblestone cube: only 6 * 9 = 54 outer faces should be emitted (vs 162 unculled!)
     for (let x = 0; x < 3; x++) {
       for (let y = 0; y < 3; y++) {
         for (let z = 0; z < 3; z++) {
@@ -239,13 +239,17 @@ describe('shapes3d geometry and layer visibility', () => {
       }
     }
     const group = buildWholeBuildGroup(voxels, { x: 5, y: 5, z: 5 }, textures);
-    const meshes: THREE.InstancedMesh[] = [];
+    const meshes: THREE.Mesh[] = [];
     group.traverse((c) => {
-      if ((c as THREE.InstancedMesh).isInstancedMesh) meshes.push(c as THREE.InstancedMesh);
+      if ((c as THREE.Mesh).isMesh) meshes.push(c as THREE.Mesh);
     });
     expect(meshes).toHaveLength(1);
-    expect(meshes[0].count).toBe(26);
+    expect(meshes[0].userData.ownsGeometry).toBe(true);
+    expect(meshes[0].userData.faceVoxelKeys).toHaveLength(54);
+    expect(meshes[0].geometry.getAttribute('color')).toBeDefined();
     expect(Array.isArray(meshes[0].material)).toBe(false);
+    expect((meshes[0].material as THREE.MeshLambertMaterial).vertexColors).toBe(true);
+    meshes[0].geometry.dispose();
     textures.dispose();
   });
 });
