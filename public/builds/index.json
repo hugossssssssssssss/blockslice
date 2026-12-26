@@ -1,7 +1,26 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T11:55:06.214Z",
+  "updatedAt": "2026-12-26T12:47:27.548Z",
   "builds": [
+    {
+      "id": "witchs-reach",
+      "slug": "witchs-reach",
+      "title": "Witch's Reach — Cabana da Bruxa",
+      "version": 1,
+      "createdAt": "2026-12-26T12:47:27.548Z",
+      "updatedAt": "2026-12-26T12:47:27.548Z",
+      "dimensions": {
+        "x": 36,
+        "y": 34,
+        "z": 23
+      },
+      "totalBlocks": 2465,
+      "layerCount": 34,
+      "referenceImages": [
+        "builds/images/witchs-reach-1.webp"
+      ],
+      "summary": "Cabana de bruxa em escala 1:1 calibrada por CV: telhado curvo em formato de chapéu magenta/carmesim com ponta fina em gancho, poção roxa gigante pendurada por corrente, chaminé de pedra esguia com fumaça roxo-azulada, água-furtada dourada e 6 lanternas das almas."
+    },
     {
       "id": "wraithveil-estate",
       "slug": "wraithveil-estate",
