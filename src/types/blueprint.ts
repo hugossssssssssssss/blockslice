@@ -13,7 +13,13 @@ export type BlockShape =
   | 'torch'
   | 'carpet'
   | 'bed'
-  | 'cross';
+  | 'cross'
+  | 'button'
+  | 'chain'
+  | 'ladder'
+  | 'flower_pot'
+  | 'campfire'
+  | 'sign';
 
 export type BlockCategory = 'wood' | 'stone' | 'glass' | 'color' | 'nature' | 'utility';
 
@@ -99,6 +105,7 @@ export interface VoxelState {
   half?: SlabHalf;
   axis?: Axis;
   hanging?: boolean;
+  open?: boolean;
   part?: 'lower' | 'upper' | 'head' | 'foot';
 }
 

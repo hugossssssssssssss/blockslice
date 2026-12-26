@@ -5020,7 +5020,7 @@
       "id": "minecraft:campfire",
       "namePt": "Fogueira",
       "nameEn": "Campfire",
-      "shape": "slab",
+      "shape": "campfire",
       "texture": {
         "pattern": "campfire",
         "color": "#FF8524",
@@ -5033,7 +5033,7 @@
       "id": "minecraft:chain",
       "namePt": "Corrente",
       "nameEn": "Chain",
-      "shape": "torch",
+      "shape": "chain",
       "texture": {
         "pattern": "chain",
         "color": "#4D5563",
@@ -5060,7 +5060,7 @@
       "id": "minecraft:ladder",
       "namePt": "Escada de Mão",
       "nameEn": "Ladder",
-      "shape": "trapdoor",
+      "shape": "ladder",
       "texture": {
         "pattern": "ladder",
         "color": "#B4884E",
@@ -5147,7 +5147,7 @@
       "id": "minecraft:flower_pot",
       "namePt": "Vaso de Flor",
       "nameEn": "Flower Pot",
-      "shape": "lantern",
+      "shape": "flower_pot",
       "texture": {
         "pattern": "terracotta",
         "color": "#96543E",
@@ -5212,7 +5212,7 @@
       "id": "minecraft:spruce_button",
       "namePt": "Botão de Pinheiro",
       "nameEn": "Spruce Button",
-      "shape": "carpet",
+      "shape": "button",
       "texture": {
         "pattern": "planks",
         "color": "#745431",
@@ -5225,7 +5225,7 @@
       "id": "minecraft:oak_button",
       "namePt": "Botão de Carvalho",
       "nameEn": "Oak Button",
-      "shape": "carpet",
+      "shape": "button",
       "texture": {
         "pattern": "planks",
         "color": "#B9925A",
@@ -5238,7 +5238,7 @@
       "id": "minecraft:dark_oak_button",
       "namePt": "Botão de Carvalho Escuro",
       "nameEn": "Dark Oak Button",
-      "shape": "carpet",
+      "shape": "button",
       "texture": {
         "pattern": "planks",
         "color": "#442C17",
@@ -5251,7 +5251,7 @@
       "id": "minecraft:stone_button",
       "namePt": "Botão de Pedra",
       "nameEn": "Stone Button",
-      "shape": "carpet",
+      "shape": "button",
       "texture": {
         "pattern": "stone",
         "color": "#848484",
@@ -5264,7 +5264,7 @@
       "id": "minecraft:polished_blackstone_button",
       "namePt": "Botão de Pedra Negra Polida",
       "nameEn": "Polished Blackstone Button",
-      "shape": "carpet",
+      "shape": "button",
       "texture": {
         "pattern": "smooth_stone",
         "color": "#342F39",
@@ -5277,7 +5277,7 @@
       "id": "minecraft:spruce_sign",
       "namePt": "Placa de Pinheiro",
       "nameEn": "Spruce Sign",
-      "shape": "trapdoor",
+      "shape": "sign",
       "texture": {
         "pattern": "planks",
         "color": "#745431",
@@ -5290,7 +5290,7 @@
       "id": "minecraft:oak_sign",
       "namePt": "Placa de Carvalho",
       "nameEn": "Oak Sign",
-      "shape": "trapdoor",
+      "shape": "sign",
       "texture": {
         "pattern": "planks",
         "color": "#B9925A",
@@ -5303,7 +5303,7 @@
       "id": "minecraft:dark_oak_sign",
       "namePt": "Placa de Carvalho Escuro",
       "nameEn": "Dark Oak Sign",
-      "shape": "trapdoor",
+      "shape": "sign",
       "texture": {
         "pattern": "planks",
         "color": "#442C17",

@@ -37,6 +37,9 @@ function validateState(state, idx, errors) {
   if (state.hanging !== undefined && typeof state.hanging !== 'boolean') {
     errors.push(`Voxel #${idx}: hanging must be boolean`);
   }
+  if (state.open !== undefined && typeof state.open !== 'boolean') {
+    errors.push(`Voxel #${idx}: open must be boolean`);
+  }
   if (state.part !== undefined && !VALID_PART.has(state.part)) {
     errors.push(`Voxel #${idx}: invalid part "${state.part}"`);
   }

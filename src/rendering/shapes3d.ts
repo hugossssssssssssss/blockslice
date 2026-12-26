@@ -19,8 +19,113 @@ export interface NeighborMask {
 }
 
 export type LayerVisibilityMode = 'active' | 'below' | 'ghost' | 'hidden';
+export type StairCornerShape =
+  | 'straight'
+  | 'outer_left'
+  | 'outer_right'
+  | 'inner_left'
+  | 'inner_right';
 
 const CONNECTOR_SOLID_SHAPES = new Set<BlockShape>(['cube', 'pillar', 'stairs']);
+const OPAQUE_OCCLUDER_SHAPES = new Set<BlockShape>(['cube', 'pillar', 'stairs', 'slab']);
+
+const FACING_DELTAS: Record<Facing, { dx: number; dz: number; left: Facing; right: Facing }> = {
+  n: { dx: 0, dz: -1, left: 'w', right: 'e' },
+  e: { dx: 1, dz: 0, left: 'n', right: 's' },
+  s: { dx: 0, dz: 1, left: 'e', right: 'w' },
+  w: { dx: -1, dz: 0, left: 's', right: 'n' },
+};
+
+export function computeStairShape(
+  voxels: Map<string, ResolvedVoxel>,
+  voxel: ResolvedVoxel,
+): StairCornerShape {
+  const facing = voxel.state?.facing ?? 'n';
+  const selfHalf = voxel.state?.half === 'top' ? 'top' : 'bottom';
+  const info = FACING_DELTAS[facing];
+
+  const isMatchingStair = (nx: number, nz: number): Facing | null => {
+    const other = voxels.get(voxelKey(nx, voxel.y, nz));
+    if (!other) return null;
+    if (getBlockDef(other.blockId).shape !== 'stairs') return null;
+    const otherHalf = other.state?.half === 'top' ? 'top' : 'bottom';
+    if (otherHalf !== selfHalf) return null;
+    return other.state?.facing ?? 'n';
+  };
+
+  const frontFacing = isMatchingStair(voxel.x + info.dx, voxel.z + info.dz);
+  if (frontFacing === info.left) return 'outer_left';
+  if (frontFacing === info.right) return 'outer_right';
+
+  const backFacing = isMatchingStair(voxel.x - info.dx, voxel.z - info.dz);
+  if (backFacing === info.left) return 'inner_left';
+  if (backFacing === info.right) return 'inner_right';
+
+  return 'straight';
+}
+
+export function computeVoxelOcclusion(
+  voxels: Map<string, ResolvedVoxel>,
+  x: number,
+  y: number,
+  z: number,
+): number {
+  const isSolid = (nx: number, ny: number, nz: number): boolean => {
+    const v = voxels.get(voxelKey(nx, ny, nz));
+    if (!v) return false;
+    const def = getBlockDef(v.blockId);
+    if (def.texture.transparent) return false;
+    return OPAQUE_OCCLUDER_SHAPES.has(def.shape);
+  };
+
+  let shade = 1.0;
+
+  // 1. Direct top cap (minor ambient attenuation)
+  if (isSolid(x, y + 1, z)) shade -= 0.025;
+
+  // 2. Real overhang shadows: solid block at y+1 in cardinal directions where y itself is open air
+  const dirs: ReadonlyArray<[number, number]> = [
+    [0, -1],
+    [0, 1],
+    [1, 0],
+    [-1, 0],
+  ];
+  let cardinalSolid = 0;
+  let overhangs = 0;
+  for (const [dx, dz] of dirs) {
+    const sideSolid = isSolid(x + dx, y, z + dz);
+    if (sideSolid) {
+      cardinalSolid++;
+      if (isSolid(x + dx, y + 1, z + dz)) shade -= 0.015;
+    } else if (isSolid(x + dx, y + 1, z + dz)) {
+      overhangs++;
+      shade -= 0.11;
+    }
+  }
+
+  // 3. Recessed pockets (3+ solid walls surrounding a recessed window/nook/archway)
+  if (cardinalSolid >= 3) {
+    shade -= cardinalSolid === 4 ? 0.14 : 0.08;
+  }
+
+  // 4. Diagonal upper overhangs / inner corners
+  let diagOverhangs = 0;
+  for (const [dx, dz] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const) {
+    if (!isSolid(x + dx, y, z + dz) && isSolid(x + dx, y + 1, z + dz)) {
+      diagOverhangs++;
+    }
+  }
+  if (diagOverhangs > 0 && overhangs > 0) {
+    shade -= Math.min(0.08, diagOverhangs * 0.025);
+  }
+
+  return Math.max(0.66, Math.min(1.0, Number(shade.toFixed(3))));
+}
 
 function canConnectTo(neighborShape: BlockShape, selfShape: BlockShape): boolean {
   if (CONNECTOR_SOLID_SHAPES.has(neighborShape)) return true;
@@ -133,6 +238,7 @@ export function buildVoxelMeshGroup(
   def: BlockDef,
   neighbors: NeighborMask,
   textures: TextureLibrary,
+  stairShape: StairCornerShape = 'straight',
 ): THREE.Object3D {
   const group = new THREE.Group();
   const mats = textures.getThreeMaterialSet(voxel.blockId);
@@ -170,12 +276,22 @@ export function buildVoxelMeshGroup(
       // Base stair ascends toward North (-Z): high back half sits at -Z (z = -0.25)
       const inner = new THREE.Group();
       const isTop = state?.half === 'top';
-      if (isTop) {
-        addBox(1, 0.5, 1, 0, 0.25, 0, inner);
-        addBox(1, 0.5, 0.5, 0, -0.25, -0.25, inner);
+      const baseY = isTop ? 0.25 : -0.25;
+      const stepY = isTop ? -0.25 : 0.25;
+      addBox(1, 0.5, 1, 0, baseY, 0, inner);
+
+      if (stairShape === 'outer_left') {
+        addBox(0.5, 0.5, 0.5, -0.25, stepY, -0.25, inner);
+      } else if (stairShape === 'outer_right') {
+        addBox(0.5, 0.5, 0.5, 0.25, stepY, -0.25, inner);
+      } else if (stairShape === 'inner_left') {
+        addBox(1, 0.5, 0.5, 0, stepY, -0.25, inner);
+        addBox(0.5, 0.5, 0.5, -0.25, stepY, 0.25, inner);
+      } else if (stairShape === 'inner_right') {
+        addBox(1, 0.5, 0.5, 0, stepY, -0.25, inner);
+        addBox(0.5, 0.5, 0.5, 0.25, stepY, 0.25, inner);
       } else {
-        addBox(1, 0.5, 1, 0, -0.25, 0, inner);
-        addBox(1, 0.5, 0.5, 0, 0.25, -0.25, inner);
+        addBox(1, 0.5, 0.5, 0, stepY, -0.25, inner);
       }
       inner.rotation.y = facingToYaw(state?.facing);
       group.add(inner);
@@ -259,8 +375,66 @@ export function buildVoxelMeshGroup(
 
     case 'trapdoor': {
       const inner = new THREE.Group();
-      const yPos = state?.half === 'top' ? 0.41 : -0.41;
-      addBox(1, 0.18, 1, 0, yPos, 0, inner);
+      if (state?.open) {
+        // Real Minecraft open vertical trapdoor: hinged flush against the wall opposite facing (+Z in base North frame)
+        addBox(1, 1, 0.18, 0, 0, 0.41, inner);
+      } else {
+        const yPos = state?.half === 'top' ? 0.41 : -0.41;
+        addBox(1, 0.18, 1, 0, yPos, 0, inner);
+      }
+      inner.rotation.y = facingToYaw(state?.facing);
+      group.add(inner);
+      break;
+    }
+
+    case 'button': {
+      const inner = new THREE.Group();
+      // Wall-mounted button pressed flush against hinge wall (+Z in base North frame)
+      addBox(0.38, 0.25, 0.14, 0, 0, 0.43, inner);
+      inner.rotation.y = facingToYaw(state?.facing);
+      group.add(inner);
+      break;
+    }
+
+    case 'chain': {
+      const inner = new THREE.Group();
+      addBox(0.14, 1, 0.06, 0, 0, 0, inner);
+      addBox(0.06, 1, 0.14, 0, 0, 0, inner);
+      if (state?.axis === 'x') inner.rotation.z = Math.PI / 2;
+      else if (state?.axis === 'z') inner.rotation.x = Math.PI / 2;
+      group.add(inner);
+      break;
+    }
+
+    case 'ladder': {
+      const inner = new THREE.Group();
+      addBox(0.12, 1, 0.08, -0.36, 0, 0.46, inner);
+      addBox(0.12, 1, 0.08, 0.36, 0, 0.46, inner);
+      for (const ry of [-0.34, -0.11, 0.12, 0.35]) {
+        addBox(0.66, 0.08, 0.07, 0, ry, 0.46, inner);
+      }
+      inner.rotation.y = facingToYaw(state?.facing);
+      group.add(inner);
+      break;
+    }
+
+    case 'flower_pot': {
+      addBox(0.38, 0.38, 0.38, 0, -0.31, 0);
+      break;
+    }
+
+    case 'campfire': {
+      addBox(1, 0.22, 0.24, 0, -0.39, -0.28);
+      addBox(1, 0.22, 0.24, 0, -0.39, 0.28);
+      addBox(0.24, 0.22, 1, -0.28, -0.19, 0);
+      addBox(0.24, 0.22, 1, 0.28, -0.19, 0);
+      addBox(0.45, 0.18, 0.45, 0, -0.31, 0);
+      break;
+    }
+
+    case 'sign': {
+      const inner = new THREE.Group();
+      addBox(0.88, 0.48, 0.09, 0, 0.04, 0.45, inner);
       inner.rotation.y = facingToYaw(state?.facing);
       group.add(inner);
       break;
@@ -325,6 +499,7 @@ export function buildVoxelMeshGroup(
 }
 
 const TEMP_MATRIX = new THREE.Matrix4();
+const TEMP_COLOR = new THREE.Color();
 
 export function buildLayerGroup(
   layerVoxels: ResolvedVoxel[],
@@ -355,7 +530,10 @@ export function buildLayerGroup(
         ? computeNeighborMask(allVoxels, voxel.x, voxel.y, voxel.z, def.shape)
         : { n: false, s: false, e: false, w: false };
 
-    const obj = buildVoxelMeshGroup(voxel, def, neighbors, textures);
+    const stairShape =
+      def.shape === 'stairs' ? computeStairShape(allVoxels, voxel) : 'straight';
+
+    const obj = buildVoxelMeshGroup(voxel, def, neighbors, textures, stairShape);
     obj.position.set(voxel.x - offsetX, voxel.y + 0.5, voxel.z - offsetZ);
     group.add(obj);
   }
@@ -369,9 +547,13 @@ export function buildLayerGroup(
       const v = list[i];
       TEMP_MATRIX.makeTranslation(v.x - offsetX, v.y + 0.5, v.z - offsetZ);
       inst.setMatrixAt(i, TEMP_MATRIX);
+      const ao = computeVoxelOcclusion(allVoxels, v.x, v.y, v.z);
+      TEMP_COLOR.setRGB(ao, ao, ao);
+      inst.setColorAt(i, TEMP_COLOR);
       keys.push(voxelKey(v.x, v.y, v.z));
     }
     inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     inst.computeBoundingSphere();
     inst.userData = {
       blockId,

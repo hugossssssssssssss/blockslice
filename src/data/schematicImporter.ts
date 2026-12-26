@@ -74,6 +74,8 @@ function mapProperties(props: Record<string, string> | undefined): VoxelState | 
   if (props.hanging === 'true') out.hanging = true;
   else if (props.hanging === 'false') out.hanging = false;
 
+  if (props.open === 'true') out.open = true;
+
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

@@ -97,12 +97,18 @@ const ALLOWED_KEYS_BY_SHAPE: Record<BlockShape, readonly (keyof VoxelState)[]> =
   wall: [],
   pane: [],
   door: ['facing', 'part'],
-  trapdoor: ['facing', 'half'],
+  trapdoor: ['facing', 'half', 'open'],
   lantern: ['hanging'],
   torch: ['facing'],
   carpet: [],
   bed: ['facing', 'part'],
   cross: [],
+  button: ['facing'],
+  chain: ['axis'],
+  ladder: ['facing'],
+  flower_pot: [],
+  campfire: ['facing'],
+  sign: ['facing'],
 };
 
 const ROTATABLE_CUBES = new Set(['minecraft:furnace', 'minecraft:chest', 'minecraft:barrel']);
@@ -132,6 +138,12 @@ export function getDefaultStateForShape(shape: BlockShape, blockId?: string): Vo
       return { hanging: false };
     case 'bed':
       return { facing: 'n', part: 'foot' };
+    case 'button':
+    case 'ladder':
+    case 'sign':
+      return { facing: 'n' };
+    case 'chain':
+      return { axis: 'y' };
     case 'cube':
       return blockId && ROTATABLE_CUBES.has(blockId) ? { facing: 'n' } : undefined;
     default:

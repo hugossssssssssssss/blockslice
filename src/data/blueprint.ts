@@ -42,6 +42,9 @@ function validateVoxelState(state: unknown, idx: number, errors: string[]): void
   if (s.hanging !== undefined && typeof s.hanging !== 'boolean') {
     errors.push(`Voxel #${idx}: hanging must be boolean`);
   }
+  if (s.open !== undefined && typeof s.open !== 'boolean') {
+    errors.push(`Voxel #${idx}: open must be boolean`);
+  }
   if (s.part !== undefined && !VALID_PART.has(String(s.part))) {
     errors.push(`Voxel #${idx}: invalid part "${String(s.part)}"`);
   }
@@ -336,11 +339,14 @@ export function cycleVoxelOrientation(blockId: string, state?: VoxelState): Voxe
     case 'trapdoor': {
       const facing = state?.facing ?? 'n';
       const half = state?.half === 'top' ? 'top' : 'bottom';
+      const open = Boolean(state?.open);
       const idx = FACING_ORDER.indexOf(facing);
       if (idx === FACING_ORDER.length - 1) {
-        return { facing: 'n', half: half === 'bottom' ? 'top' : 'bottom' };
+        if (!open && half === 'bottom') return { facing: 'n', half: 'top' };
+        if (!open && half === 'top') return { facing: 'n', open: true };
+        return { facing: 'n', half: 'bottom' };
       }
-      return { facing: FACING_ORDER[idx + 1], half };
+      return open ? { facing: FACING_ORDER[idx + 1], open: true } : { facing: FACING_ORDER[idx + 1], half };
     }
     case 'slab': {
       const half = state?.half ?? 'bottom';
@@ -357,7 +363,10 @@ export function cycleVoxelOrientation(blockId: string, state?: VoxelState): Voxe
     case 'door':
     case 'fence_gate':
     case 'bed':
-    case 'torch': {
+    case 'torch':
+    case 'button':
+    case 'ladder':
+    case 'sign': {
       const facing = state?.facing ?? 'n';
       const idx = FACING_ORDER.indexOf(facing);
       return { ...state, facing: FACING_ORDER[(idx + 1) % FACING_ORDER.length] };
@@ -384,8 +393,10 @@ export function formatVoxelStatePt(blockId: string, state?: VoxelState): string 
     w: 'Oeste',
   };
   if (state?.facing) parts.push(facingMap[state.facing]);
-  if (def.shape === 'stairs' || def.shape === 'trapdoor') {
+  if (def.shape === 'stairs') {
     parts.push(state?.half === 'top' ? 'Invertida' : 'Normal');
+  } else if (def.shape === 'trapdoor') {
+    parts.push(state?.open ? 'Vertical (aberto)' : state?.half === 'top' ? 'Topo' : 'Base');
   } else if (def.shape === 'slab') {
     if (state?.half === 'top') parts.push('Superior');
     else if (state?.half === 'double') parts.push('Dupla');

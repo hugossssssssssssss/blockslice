@@ -7,6 +7,8 @@ import {
   buildLayerGroup,
   buildVoxelMeshGroup,
   computeNeighborMask,
+  computeStairShape,
+  computeVoxelOcclusion,
   getLayerVisibilityMode,
   resolveLayersToRebuild,
 } from '../shapes3d';
@@ -130,7 +132,94 @@ describe('shapes3d geometry and layer visibility', () => {
     expect(instanced[0].count).toBe(3);
     expect(instanced[0].userData.blockId).toBe('minecraft:calcite');
     expect(instanced[0].userData.voxelKeys).toEqual(['0,2,0', '1,2,0', '2,2,0']);
+    expect(instanced[0].instanceColor).not.toBeNull();
 
     textures.dispose();
+  });
+
+  it('renders open vertical trapdoors flush against the hinge wall and dedicated detail shapes', () => {
+    const textures = new TextureLibrary();
+    const def = getBlockDef('minecraft:spruce_trapdoor');
+    const closedObj = buildVoxelMeshGroup(
+      { x: 0, y: 0, z: 0, blockId: 'minecraft:spruce_trapdoor', state: { facing: 's', half: 'top' } },
+      def,
+      { n: false, s: false, e: false, w: false },
+      textures,
+    );
+    const openObj = buildVoxelMeshGroup(
+      { x: 0, y: 0, z: 0, blockId: 'minecraft:spruce_trapdoor', state: { facing: 's', open: true } },
+      def,
+      { n: false, s: false, e: false, w: false },
+      textures,
+    );
+    const closedBox = new THREE.Box3().setFromObject(closedObj);
+    const openBox = new THREE.Box3().setFromObject(openObj);
+    // Closed trapdoor is thin on Y; open vertical trapdoor spans full Y height and sits near -Z edge
+    expect(closedBox.max.y - closedBox.min.y).toBeLessThan(0.25);
+    expect(openBox.max.y - openBox.min.y).toBeGreaterThan(0.9);
+    expect(openBox.max.z).toBeLessThan(-0.2);
+
+    // Verify dedicated pro-builder shapes exist and stay in unit bounds
+    for (const id of [
+      'minecraft:spruce_button',
+      'minecraft:chain',
+      'minecraft:ladder',
+      'minecraft:flower_pot',
+      'minecraft:campfire',
+      'minecraft:spruce_sign',
+    ]) {
+      const bdef = getBlockDef(id);
+      const obj = buildVoxelMeshGroup(
+        { x: 0, y: 0, z: 0, blockId: id, state: { facing: 's' } },
+        bdef,
+        { n: false, s: false, e: false, w: false },
+        textures,
+      );
+      const box = new THREE.Box3().setFromObject(obj);
+      expect(box.isEmpty()).toBe(false);
+      expect(box.min.x).toBeGreaterThanOrEqual(-0.55);
+      expect(box.max.x).toBeLessThanOrEqual(0.55);
+    }
+    textures.dispose();
+  });
+
+  it('auto-detects inner/outer corner stairs and darkens recessed voxels with ambient occlusion', () => {
+    const map = new Map<string, ResolvedVoxel>();
+    const add = (x: number, y: number, z: number, blockId: string, state?: VoxelState) =>
+      map.set(voxelKey(x, y, z), { x, y, z, blockId, state });
+
+    // Outer corner: self faces N (-Z), stair at N (z-1) faces W (-X) -> outer_left
+    const self: ResolvedVoxel = {
+      x: 5,
+      y: 2,
+      z: 5,
+      blockId: 'minecraft:red_nether_brick_stairs',
+      state: { facing: 'n', half: 'bottom' },
+    };
+    map.set(voxelKey(5, 2, 5), self);
+    add(5, 2, 4, 'minecraft:red_nether_brick_stairs', { facing: 'w', half: 'bottom' });
+    expect(computeStairShape(map, self)).toBe('outer_left');
+
+    // AO: exposed block vs tucked block surrounded by overhanging/adjacent solids
+    const aoMap = new Map<string, ResolvedVoxel>();
+    aoMap.set(voxelKey(0, 5, 0), { x: 0, y: 5, z: 0, blockId: 'minecraft:calcite' });
+    const exposedAo = computeVoxelOcclusion(aoMap, 0, 5, 0);
+
+    // Recessed pocket: surrounded on top, back, left, right, and upper-front overhang
+    for (const [bx, by, bz] of [
+      [5, 5, 5],
+      [5, 6, 5],
+      [4, 5, 5],
+      [6, 5, 5],
+      [5, 5, 4],
+      [4, 6, 5],
+      [6, 6, 5],
+      [5, 6, 6],
+    ]) {
+      aoMap.set(voxelKey(bx, by, bz), { x: bx, y: by, z: bz, blockId: 'minecraft:stone_bricks' });
+    }
+    const recessedAo = computeVoxelOcclusion(aoMap, 5, 5, 5);
+    expect(exposedAo).toBeGreaterThanOrEqual(0.95);
+    expect(recessedAo).toBeLessThanOrEqual(0.78);
   });
 });

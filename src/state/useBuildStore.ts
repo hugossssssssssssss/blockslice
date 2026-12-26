@@ -175,6 +175,8 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
     const voxels = override ? unpackVoxels(override) : unpackVoxels(bp);
     const firstBlock = bp.palette[0] ?? 'minecraft:oak_planks';
 
+    const startInFull = clampedY === 0 && progress.completedLayers.length === 0;
+
     set({
       blueprint: bp,
       voxels,
@@ -182,7 +184,7 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
       dirtyLayers: 'all',
       currentY: clampedY,
       viewMode: '3d',
-      sliceMode: 'accumulated',
+      sliceMode: startInFull ? 'full' : 'accumulated',
       ghost2D: true,
       highlightedBlockId: null,
       inspectedVoxelKey: null,
@@ -198,12 +200,13 @@ export const useBuildStore = create<BuildStoreState>((set, get) => ({
   },
 
   setCurrentY: (y) => {
-    const { blueprint, progress } = get();
+    const { blueprint, progress, sliceMode } = get();
     const clamped = clampY(y, blueprint);
     const nextProgress = { ...progress, currentY: clamped };
     if (blueprint) saveProgress(blueprint.id, nextProgress);
     set({
       currentY: clamped,
+      sliceMode: sliceMode === 'full' ? 'accumulated' : sliceMode,
       inspectedVoxelKey: null,
       progress: nextProgress,
     });

@@ -63,17 +63,17 @@ export class Scene3DController {
     this.renderer.domElement.style.touchAction = 'none';
     container.appendChild(this.renderer.domElement);
 
-    // Balanced studio lighting so dark blocks (deepslate, dark oak) stay crisp and readable
-    const hemi = new THREE.HemisphereLight('#eef4ff', '#273144', 1.15);
-    hemi.position.set(0, 40, 0);
+    // Crisp Minecraft-inspired 3-face studio lighting so arches, overhangs & reliefs show strong depth
+    const hemi = new THREE.HemisphereLight('#f2f6ff', '#242d3f', 1.0);
+    hemi.position.set(0, 60, 0);
     this.scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#fff8eb', 1.25);
-    keyLight.position.set(18, 32, 22);
+    const keyLight = new THREE.DirectionalLight('#fff6e6', 1.38);
+    keyLight.position.set(-22, 42, 30);
     this.scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#b7d2ff', 0.65);
-    fillLight.position.set(-20, 16, -18);
+    const fillLight = new THREE.DirectionalLight('#9bbdf2', 0.48);
+    fillLight.position.set(24, 14, -22);
     this.scene.add(fillLight);
 
     this.floorGroup = new THREE.Group();
